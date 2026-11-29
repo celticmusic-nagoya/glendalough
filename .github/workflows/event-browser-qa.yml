@@ -6,6 +6,9 @@ on:
       - 'en/**'
       - 'index.html'
       - 'style.css'
+      - 'style.min.css'
+      - 'scripts/build_css_delivery.mjs'
+      - 'scripts/verify_css_delivery.mjs'
       - 'images/**'
       - 'scripts/optimize_delivery_images.py'
       - 'delivery-image-report.json'
@@ -99,11 +102,13 @@ jobs:
           PY
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
+      - name: Verify deterministic stylesheet and browser CSSOM equivalence
+        run: node scripts/verify_css_delivery.mjs
       - run: |
           mkdir -p /tmp/site/glendalough screenshots
           git ls-files images > screenshots/image-inventory.txt
           cat screenshots/image-inventory.txt
-          cp -a index.html style.css events en images sitemap.xml /tmp/site/glendalough/
+          cp -a index.html style.css style.min.css events en images sitemap.xml /tmp/site/glendalough/
           mkdir -p /tmp/site/baseline
           cp -a baseline/index.html baseline/style.css baseline/events baseline/en baseline/images baseline/sitemap.xml /tmp/site/baseline/
           python3 -m http.server 8765 --directory /tmp/site > /tmp/server.log 2>&1 &
