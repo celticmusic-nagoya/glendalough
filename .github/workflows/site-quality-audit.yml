@@ -4,6 +4,9 @@ on:
     paths:
       - 'index.html'
       - 'style.css'
+      - 'style.min.css'
+      - 'scripts/build_css_delivery.mjs'
+      - 'scripts/verify_css_delivery.mjs'
       - 'en/**'
       - 'events/**'
       - 'images/**'
@@ -28,10 +31,12 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.51.1 axe-core@4.10.0 lighthouse@12.8.2
       - run: npx playwright install --with-deps chromium
+      - name: Verify deterministic stylesheet and browser CSSOM equivalence
+        run: node scripts/verify_css_delivery.mjs
       - name: Start local site matching GitHub Pages subpath
         run: |
           mkdir -p /tmp/audit-site/glendalough audit
-          cp -a index.html style.css images en events sitemap.xml robots.txt /tmp/audit-site/glendalough/
+          cp -a index.html style.css style.min.css images en events sitemap.xml robots.txt /tmp/audit-site/glendalough/
           python3 -m http.server 8765 --directory /tmp/audit-site > /tmp/audit-http.log 2>&1 &
           for n in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/glendalough/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8765/glendalough/ >/dev/null
