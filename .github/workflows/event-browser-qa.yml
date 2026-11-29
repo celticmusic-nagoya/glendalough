@@ -111,6 +111,7 @@ jobs:
           cp -a index.html style.css style.min.css events en images sitemap.xml /tmp/site/glendalough/
           mkdir -p /tmp/site/baseline
           cp -a baseline/index.html baseline/style.css baseline/events baseline/en baseline/images baseline/sitemap.xml /tmp/site/baseline/
+          if [ -f baseline/style.min.css ]; then cp -a baseline/style.min.css /tmp/site/baseline/; fi
           python3 -m http.server 8765 --directory /tmp/site > /tmp/server.log 2>&1 &
           node <<'JS'
           const {chromium}=require('playwright');
