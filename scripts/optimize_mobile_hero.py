@@ -1,6 +1,5 @@
 """Produce a mobile-only derivative retaining the existing 57% cover focal point."""
 import argparse
-import base64
 import hashlib
 import io
 import json
@@ -25,7 +24,6 @@ def psnr(a,b):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--generate", action="store_true")
-    p.add_argument("--emit-base64", action="store_true")
     args=p.parse_args()
     with Image.open(SOURCE) as im:
         original=im.convert("RGB")
@@ -74,11 +72,6 @@ def main():
         REPORT.write_text(json.dumps(row,indent=2)+"\n")
     else:
         assert row==json.loads(REPORT.read_text()), "hero receipt mismatch"
-    if args.emit_base64:
-        assert args.generate
-        encoded=base64.b64encode(OUTPUT.read_bytes()).decode("ascii")
-        for offset in range(0,len(encoded),2048):
-            print(f"HERO_B64 {offset} {encoded[offset:offset+2048]}")
     print("HERO_REPORT "+json.dumps(row,separators=(",",":")))
 
 if __name__=="__main__":
