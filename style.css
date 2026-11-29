@@ -3646,3 +3646,19 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 /* The LCP photograph is discoverable in HTML; retain the established focal points. */
 .hero-background img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 44%}
 @media(max-width:600px){.hero-background img{object-position:57% center}}
+
+/* Light editorial palette: make the performance schedule readable without changing its identity. */
+#live{--live-ink-gold:#66502c;--live-ink-muted:#596156}
+#live .section-number,#live .section-label,#live .live-event-date,#live .live-event-meta span,#live .past-event>p,#live .live-closing{color:var(--live-ink-gold)}
+#live .live-intro p:last-child,#live .live-event-address,#live .live-future-text,#live .past-event>span{color:var(--live-ink-muted)}
+#live .live-event-date{font-size:16px;letter-spacing:.12em}
+#live .live-event-meta p{font-size:14px;line-height:1.75}
+#live .live-event-meta span{font-size:11px;line-height:1.5;letter-spacing:.12em}
+#live .live-event-address,#live .past-event>span{font-size:13px;line-height:1.7}
+#live .live-detail-links a,#live .past-film-link{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+#live .live-event-info>p:not(.live-event-date):not(.live-event-address){line-height:1.85}
+@media(max-width:600px){
+ #live .live-event-meta{grid-template-columns:minmax(0,1fr);gap:12px}
+ #live .live-event-info h4{overflow-wrap:anywhere}
+ #live .live-recent .live-event-date{font-size:13px;letter-spacing:.06em}
+}
