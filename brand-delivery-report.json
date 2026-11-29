@@ -1,0 +1,56 @@
+[
+  {
+    "source": "images/logo-gold-full.png",
+    "source_sha256": "22e1a8de136e1a392f31d61bbedc5647a1fe369dcd45ffb1c14fb27a352f165b",
+    "source_bytes": 206660,
+    "source_size": [
+      1280,
+      720
+    ],
+    "output": "images/web/brand-logo-320.webp",
+    "sha256": "5b3bc62b192039fd378707f232d51df5eb95dea1d07a964597d2e56cc0b59714",
+    "bytes": 18784,
+    "size": [
+      320,
+      180
+    ],
+    "format": "WEBP",
+    "visible_pixel_comparison": "exact"
+  },
+  {
+    "source": "images/apple-touch-icon.png",
+    "source_sha256": "4ce6eaf38003a1b478640eae8831632d078f383ac94a53e5cf7ddf6ed8f90d5e",
+    "source_bytes": 125077,
+    "source_size": [
+      1024,
+      1024
+    ],
+    "output": "images/web/brand-symbol-192.webp",
+    "sha256": "eca891e1233f4febda8af2e206a731d4a9cd2da1b3819e7cff8f495c53cf024f",
+    "bytes": 6648,
+    "size": [
+      192,
+      192
+    ],
+    "format": "WEBP",
+    "visible_pixel_comparison": "exact"
+  },
+  {
+    "source": "images/apple-touch-icon.png",
+    "source_sha256": "4ce6eaf38003a1b478640eae8831632d078f383ac94a53e5cf7ddf6ed8f90d5e",
+    "source_bytes": 125077,
+    "source_size": [
+      1024,
+      1024
+    ],
+    "output": "images/web/brand-favicon-64.png",
+    "sha256": "7c96b7c2efe42fa8f06c15de3366f502be112ba0b34da421f29e0f915840f397",
+    "bytes": 2296,
+    "size": [
+      64,
+      64
+    ],
+    "format": "PNG",
+    "visible_pixel_comparison": "exact"
+  }
+]

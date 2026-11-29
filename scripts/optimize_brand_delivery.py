@@ -1,6 +1,5 @@
 """Generate and verify small delivery copies of the existing brand artwork."""
 import argparse
-import base64
 import hashlib
 import json
 from pathlib import Path
@@ -21,9 +20,7 @@ def sha(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--generate", action="store_true")
-    parser.add_argument("--emit-base64", action="store_true")
     args = parser.parse_args()
-    assert not args.emit_base64 or args.generate
     OUT.mkdir(exist_ok=True)
     rows = []
     for source, output, width, fmt in SPECS:
@@ -51,10 +48,6 @@ def main():
         assert sha(src) == digest
         assert dst.stat().st_size < src.stat().st_size * .5, dst
         rows.append({"source": str(src), "source_sha256": digest, "source_bytes": src.stat().st_size, "source_size": list(im.size), "output": str(dst), "sha256": sha(dst), "bytes": dst.stat().st_size, "size": list(target.size), "format": fmt, "visible_pixel_comparison": "exact"})
-        if args.emit_base64:
-            encoded = base64.b64encode(dst.read_bytes()).decode("ascii")
-            for offset in range(0, len(encoded), 2048):
-                print(f"BRAND_B64 {output} {offset} {encoded[offset:offset+2048]}")
     receipt = json.dumps(rows, indent=2) + "\n"
     if args.generate:
         assert not REPORT.exists()
