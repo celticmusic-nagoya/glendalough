@@ -1,0 +1,26 @@
+{
+  "source": "images/web/hero2-1280.webp",
+  "source_sha256": "e23dca96fbac3243cb38bbffe79a65faae43288d53cf575574dbd755c8ce0f82",
+  "source_bytes": 160284,
+  "source_size": [
+    1280,
+    853
+  ],
+  "output": "images/web/hero2-mobile.webp",
+  "output_sha256": "e293b46cf085ed8e162ba34ab1116de2796f317dbf340f231bc509717f1e548f",
+  "bytes": 85358,
+  "size": [
+    768,
+    853
+  ],
+  "crop": [
+    292,
+    0,
+    1060,
+    853
+  ],
+  "focus": 0.57,
+  "quality": 82,
+  "psnr_db": 39.984,
+  "cover_geometry": "same focal window within 0.5 source pixels"
+}

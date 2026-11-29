@@ -74,8 +74,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400..700&display=swap" rel="stylesheet"></noscript>
-  <link rel="preload" as="image" href="images/web/hero2-1280.webp" media="(max-width: 900px)" fetchpriority="high">
-  <link rel="preload" as="image" href="images/web/hero2-1920.webp" media="(min-width: 901px)" fetchpriority="high">
+  <link rel="preload" as="image" href="images/web/hero2-mobile.webp" media="(max-width: 600px)" fetchpriority="high">
+  <link rel="preload" as="image" href="images/web/hero2-1280.webp" media="(600px < width <= 900px)" fetchpriority="high">
+  <link rel="preload" as="image" href="images/web/hero2-1920.webp" media="(width > 900px)" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
 
   <!-- Favicon & Touch Icons -->
@@ -133,6 +134,7 @@
     <!-- HERO SECTION -->
     <section id="home" class="hero" aria-labelledby="hero-title">
       <picture class="hero-background" aria-hidden="true">
+        <source media="(max-width: 600px)" srcset="images/web/hero2-mobile.webp">
         <source media="(max-width: 900px)" srcset="images/web/hero2-1280.webp">
         <img src="images/web/hero2-1920.webp" alt="" fetchpriority="high" loading="eager" decoding="async">
       </picture>
@@ -177,7 +179,7 @@
             <p><a href="en/" lang="en">English introduction</a></p>
           </div>
           <figure class="about-image reveal">
-            <img src="images/web/hero-1280.webp" srcset="images/web/hero-640.webp 640w, images/web/hero-1280.webp 960w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 900px) calc(100vw - 80px), (max-width: 1440px) 51vw, 680px" alt="Glendalough traditional music performance" loading="lazy" width="960" height="843">
+            <img src="images/web/hero-1280.webp" srcset="images/web/hero-640.webp 640w, images/web/hero-1280.webp 960w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 900px) calc(100vw - 80px), (max-width: 1440px) 51vw, 680px" alt="Glendalough traditional music performance" loading="lazy" fetchpriority="low" width="960" height="843">
             <figcaption class="image-caption">MUSIC ・ MIST ・ MEMORY</figcaption>
           </figure>
         </div>
@@ -206,7 +208,7 @@
           <div class="music-card-grid">
             <article class="music-card reveal">
               <div class="music-card-image">
-                <img src="images/web/music-airs-1280.webp" srcset="images/web/music-airs-640.webp 640w, images/web/music-airs-1280.webp 1280w, images/web/music-airs-1920.webp 1536w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="アイルランドの伝統音楽 AIRS" loading="lazy" width="1280" height="853">
+                <img src="images/web/music-airs-1280.webp" srcset="images/web/music-airs-640.webp 640w, images/web/music-airs-1280.webp 1280w, images/web/music-airs-1920.webp 1536w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="アイルランドの伝統音楽 AIRS" loading="lazy" fetchpriority="low" width="1280" height="853">
                 <div class="music-card-overlay"></div>
                 <span class="music-card-number">01</span>
                 <span class="music-art-label">音楽イメージ</span>
@@ -220,7 +222,7 @@
 
             <article class="music-card reveal">
               <div class="music-card-image">
-                <img src="images/web/music-jigs-1280.webp" srcset="images/web/music-jigs-640.webp 640w, images/web/music-jigs-1280.webp 1280w, images/web/music-jigs-1920.webp 1536w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="アイルランドの伝統音楽 JIGS" loading="lazy" width="1280" height="853">
+                <img src="images/web/music-jigs-1280.webp" srcset="images/web/music-jigs-640.webp 640w, images/web/music-jigs-1280.webp 1280w, images/web/music-jigs-1920.webp 1536w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="アイルランドの伝統音楽 JIGS" loading="lazy" fetchpriority="low" width="1280" height="853">
                 <div class="music-card-overlay"></div>
                 <span class="music-card-number">02</span>
                 <span class="music-art-label">音楽イメージ</span>
@@ -234,7 +236,7 @@
 
             <article class="music-card reveal">
               <div class="music-card-image">
-                <img src="images/web/music-reels-1280.webp" srcset="images/web/music-reels-640.webp 640w, images/web/music-reels-1280.webp 1280w, images/web/music-reels-1920.webp 1536w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="アイルランドの伝統音楽 REELS" loading="lazy" width="1280" height="853">
+                <img src="images/web/music-reels-1280.webp" srcset="images/web/music-reels-640.webp 640w, images/web/music-reels-1280.webp 1280w, images/web/music-reels-1920.webp 1536w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="アイルランドの伝統音楽 REELS" loading="lazy" fetchpriority="low" width="1280" height="853">
                 <div class="music-card-overlay"></div>
                 <span class="music-card-number">03</span>
                 <span class="music-art-label">音楽イメージ</span>
@@ -260,7 +262,7 @@
           <div class="music-card-grid">
             <article class="music-card world-card reveal">
               <div class="music-card-image">
-                <img src="images/web/music-breton-1280.webp" srcset="images/web/music-breton-640.webp 640w, images/web/music-breton-1280.webp 1280w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="ブルターニュの伝統音楽" loading="lazy" width="1280" height="853">
+                <img src="images/web/music-breton-1280.webp" srcset="images/web/music-breton-640.webp 640w, images/web/music-breton-1280.webp 1280w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="ブルターニュの伝統音楽" loading="lazy" fetchpriority="low" width="1280" height="853">
                 <div class="music-card-overlay"></div>
                 <span class="music-card-number">04</span>
                 <span class="music-art-label">音楽イメージ</span>
@@ -274,7 +276,7 @@
 
             <article class="music-card world-card reveal">
               <div class="music-card-image">
-                <img src="images/web/music-scottish-1280.webp" srcset="images/web/music-scottish-640.webp 640w, images/web/music-scottish-1280.webp 1280w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="スコットランドの伝統音楽" loading="lazy" width="2048" height="1365">
+                <img src="images/web/music-scottish-1280.webp" srcset="images/web/music-scottish-640.webp 640w, images/web/music-scottish-1280.webp 1280w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="スコットランドの伝統音楽" loading="lazy" fetchpriority="low" width="2048" height="1365">
                 <div class="music-card-overlay"></div>
                 <span class="music-card-number">05</span>
                 <span class="music-art-label">音楽イメージ</span>
@@ -288,7 +290,7 @@
 
             <article class="music-card world-card reveal">
               <div class="music-card-image">
-                <img src="images/web/music-world-1280.webp" srcset="images/web/music-world-640.webp 640w, images/web/music-world-1280.webp 1280w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="世界の民族音楽" loading="lazy" width="1280" height="854">
+                <img src="images/web/music-world-1280.webp" srcset="images/web/music-world-640.webp 640w, images/web/music-world-1280.webp 1280w" sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 900px) 43vw, (max-width: 1440px) 29vw, 410px" alt="世界の民族音楽" loading="lazy" fetchpriority="low" width="1280" height="854">
                 <div class="music-card-overlay"></div>
                 <span class="music-card-number">06</span>
                 <span class="music-art-label">音楽イメージ</span>
@@ -310,13 +312,13 @@
             <p>実際の演奏を通して、<br>Glendaloughの音を感じてください。</p>
           </div>
           <div class="music-video-content">
-            <div class="music-film-card"><div class="film-stage" data-video-id="-btG-2M4QXQ"><a class="film-poster" href="https://www.youtube.com/watch?v=-btG-2M4QXQ" target="_blank" rel="noopener noreferrer" aria-label="演奏映像 01 を再生"><img src="images/editorial/night-session.jpg" width="404" height="410" loading="lazy" decoding="async" alt=""><span class="film-play" aria-hidden="true">▶</span><span class="film-preview-label">PLAY FILM 01</span></a></div>
+            <div class="music-film-card"><div class="film-stage" data-video-id="-btG-2M4QXQ"><a class="film-poster" href="https://www.youtube.com/watch?v=-btG-2M4QXQ" target="_blank" rel="noopener noreferrer" aria-label="演奏映像 01 を再生"><img src="images/editorial/night-session.jpg" width="404" height="410" loading="lazy" fetchpriority="low" decoding="async" alt=""><span class="film-play" aria-hidden="true">▶</span><span class="film-preview-label">PLAY FILM 01</span></a></div>
               <a class="film-source-link" href="https://www.youtube.com/watch?v=-btG-2M4QXQ" target="_blank" rel="noopener noreferrer"><span>演奏映像 01</span><span>YouTube ↗</span></a>
             </div>
-            <div class="music-film-card"><div class="film-stage" data-video-id="L26X01zSNgo"><a class="film-poster" href="https://www.youtube.com/watch?v=L26X01zSNgo" target="_blank" rel="noopener noreferrer" aria-label="演奏映像 02 を再生"><img src="images/editorial/indoor-session.jpg" width="404" height="360" loading="lazy" decoding="async" alt=""><span class="film-play" aria-hidden="true">▶</span><span class="film-preview-label">PLAY FILM 02</span></a></div>
+            <div class="music-film-card"><div class="film-stage" data-video-id="L26X01zSNgo"><a class="film-poster" href="https://www.youtube.com/watch?v=L26X01zSNgo" target="_blank" rel="noopener noreferrer" aria-label="演奏映像 02 を再生"><img src="images/editorial/indoor-session.jpg" width="404" height="360" loading="lazy" fetchpriority="low" decoding="async" alt=""><span class="film-play" aria-hidden="true">▶</span><span class="film-preview-label">PLAY FILM 02</span></a></div>
               <a class="film-source-link" href="https://www.youtube.com/watch?v=L26X01zSNgo" target="_blank" rel="noopener noreferrer"><span>演奏映像 02</span><span>YouTube ↗</span></a>
             </div>
-            <div class="music-film-card"><div class="film-stage" data-video-id="9d2jLKTgQtk"><a class="film-poster" href="https://www.youtube.com/watch?v=9d2jLKTgQtk" target="_blank" rel="noopener noreferrer" aria-label="演奏映像 03 を再生"><img src="images/editorial/street-live.webp" width="404" height="229" loading="lazy" decoding="async" alt=""><span class="film-play" aria-hidden="true">▶</span><span class="film-preview-label">PLAY FILM 03</span></a></div>
+            <div class="music-film-card"><div class="film-stage" data-video-id="9d2jLKTgQtk"><a class="film-poster" href="https://www.youtube.com/watch?v=9d2jLKTgQtk" target="_blank" rel="noopener noreferrer" aria-label="演奏映像 03 を再生"><img src="images/editorial/street-live.webp" width="404" height="229" loading="lazy" fetchpriority="low" decoding="async" alt=""><span class="film-play" aria-hidden="true">▶</span><span class="film-preview-label">PLAY FILM 03</span></a></div>
               <a class="film-source-link" href="https://www.youtube.com/watch?v=9d2jLKTgQtk" target="_blank" rel="noopener noreferrer"><span>演奏映像 03</span><span>YouTube ↗</span></a>
             </div>
           </div>
@@ -361,7 +363,7 @@
           <article class="live-event reveal" aria-labelledby="christmas-live-title">
             <div class="live-event-image">
               <a href="https://prtimes.jp/main/html/rd/p/000000105.000160429.html" target="_blank" rel="noopener noreferrer" aria-label="MEIEKI CHRISTMAS 2026の公式発表を開く">
-                <img src="https://prcdn.freetls.fastly.net/release_image/160429/105/160429-105-6a4e169b262fac4cc0ccfe9dd470e00d-1909x2700.png" alt="MEIEKI CHRISTMAS 2026 RELAXIN’ NIGHT & LIGHT 公式告知ポスター。12月24日・25日、16時から21時開催" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-height:680px;object-fit:contain;" width="1909" height="2700">
+                <img src="https://prcdn.freetls.fastly.net/release_image/160429/105/160429-105-6a4e169b262fac4cc0ccfe9dd470e00d-1909x2700.png" alt="MEIEKI CHRISTMAS 2026 RELAXIN’ NIGHT & LIGHT 公式告知ポスター。12月24日・25日、16時から21時開催" loading="lazy" fetchpriority="low" decoding="async" style="display:block;width:100%;height:auto;max-height:680px;object-fit:contain;" width="1909" height="2700">
               </a>
             </div>
             <div class="live-event-info">
@@ -390,7 +392,7 @@
           </div>
           <article class="live-event reveal">
             <div class="live-event-image">
-              <img src="images/live-20260910.jpg" alt="2026年9月10日 Parfilion × Glendalough × Black Mountain Ramblers ライブ" loading="lazy" width="1403" height="1536">
+              <img src="images/live-20260910.jpg" alt="2026年9月10日 Parfilion × Glendalough × Black Mountain Ramblers ライブ" loading="lazy" fetchpriority="low" width="1403" height="1536">
             </div>
             <div class="live-event-info">
               <p class="live-event-date">2026.09.10 THU</p>
@@ -462,7 +464,7 @@
           <a href="#contact" class="button button-light">出演について相談する <span>→</span></a>
         </div>
         <figure class="performance-photo reveal">
-          <img src="images/web/ensemble-stone-1280.webp" srcset="images/web/ensemble-stone-640.webp 640w, images/web/ensemble-stone-1280.webp 1280w, images/web/ensemble-stone-1920.webp 1920w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 900px) calc(100vw - 80px), (max-width: 1440px) 51vw, 680px" alt="石壁の窓辺で楽器を手にしたGlendaloughの3人" loading="lazy" decoding="async" width="1280" height="960">
+          <img src="images/web/ensemble-stone-1280.webp" srcset="images/web/ensemble-stone-640.webp 640w, images/web/ensemble-stone-1280.webp 1280w, images/web/ensemble-stone-1920.webp 1920w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 900px) calc(100vw - 80px), (max-width: 1440px) 51vw, 680px" alt="石壁の窓辺で楽器を手にしたGlendaloughの3人" loading="lazy" fetchpriority="low" decoding="async" width="1280" height="960">
           <figcaption>GLENDALOUGH — LIVE MUSIC</figcaption>
         </figure>
       </div>
@@ -519,12 +521,12 @@
           <p class="section-intro">音楽のある風景。</p>
         </div>
         <div class="gallery-grid">
-          <figure class="gallery-item gallery-large reveal"><img src="images/web/hero-1280.webp" alt="森の中で楽器を手にしたGlendaloughの3人" loading="lazy" width="960" height="843"></figure>
-          <figure class="gallery-item reveal"><img src="images/editorial/night-city-live.webp" alt="夜の街での屋外演奏" width="1080" height="1270" loading="lazy"></figure>
-          <figure class="gallery-item reveal"><img src="images/editorial/street-performance.webp" alt="街角で楽器を奏でる演奏者" width="1152" height="1440" loading="lazy"></figure>
-          <figure class="gallery-item reveal"><img src="images/editorial/indoor-live-089s.webp" alt="木目調の会場で演奏するミュージシャン" width="1080" height="608" loading="lazy"></figure>
-          <figure class="gallery-item reveal"><img src="images/editorial/gallery-street-ensemble.webp" alt="街角で弦楽器を演奏するミュージシャン" width="900" height="1175" loading="lazy" decoding="async"></figure>
-          <figure class="gallery-item reveal"><img src="images/editorial/gallery-instrument-detail.webp" alt="ライブ会場のフィドルや弦楽器" width="1080" height="700" loading="lazy" decoding="async"></figure>
+          <figure class="gallery-item gallery-large reveal"><img src="images/web/hero-1280.webp" alt="森の中で楽器を手にしたGlendaloughの3人" loading="lazy" fetchpriority="low" width="960" height="843"></figure>
+          <figure class="gallery-item reveal"><img src="images/editorial/night-city-live.webp" alt="夜の街での屋外演奏" width="1080" height="1270" loading="lazy" fetchpriority="low"></figure>
+          <figure class="gallery-item reveal"><img src="images/editorial/street-performance.webp" alt="街角で楽器を奏でる演奏者" width="1152" height="1440" loading="lazy" fetchpriority="low"></figure>
+          <figure class="gallery-item reveal"><img src="images/editorial/indoor-live-089s.webp" alt="木目調の会場で演奏するミュージシャン" width="1080" height="608" loading="lazy" fetchpriority="low"></figure>
+          <figure class="gallery-item reveal"><img src="images/editorial/gallery-street-ensemble.webp" alt="街角で弦楽器を演奏するミュージシャン" width="900" height="1175" loading="lazy" fetchpriority="low" decoding="async"></figure>
+          <figure class="gallery-item reveal"><img src="images/editorial/gallery-instrument-detail.webp" alt="ライブ会場のフィドルや弦楽器" width="1080" height="700" loading="lazy" fetchpriority="low" decoding="async"></figure>
         </div>
         <div class="gallery-next"><a class="editorial-text-link" href="#music-video">演奏映像も楽しむ <span aria-hidden="true">→</span></a></div>
       </div>
