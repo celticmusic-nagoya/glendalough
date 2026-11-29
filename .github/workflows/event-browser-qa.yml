@@ -36,6 +36,15 @@ jobs:
           python3 -m venv /tmp/delivery-images
           /tmp/delivery-images/bin/pip install Pillow==11.3.0
           /tmp/delivery-images/bin/python scripts/optimize_delivery_images.py --verify --comparisons
+      - name: Generate candidate brand delivery files or verify committed bytes
+        run: |
+          if [ ! -f brand-delivery-report.json ]; then
+            /tmp/delivery-images/bin/python scripts/optimize_brand_delivery.py --generate --emit-base64
+            echo "BRAND_BASE_TREE $(git rev-parse HEAD^{tree})"
+            echo "::error::Generation only. Commit exact generated assets and receipt before publication."
+            exit 1
+          fi
+          /tmp/delivery-images/bin/python scripts/optimize_brand_delivery.py
       - uses: actions/upload-artifact@v4
         with:
           name: delivery-image-binaries
