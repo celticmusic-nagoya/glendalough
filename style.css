@@ -3710,3 +3710,21 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
  #gallery .gallery-grid .gallery-item:nth-child(5){width:calc((100% - var(--gallery-gap)) * 0.331753555)}
  #gallery .gallery-grid .gallery-item:nth-child(6){width:calc((100% - var(--gallery-gap)) * 0.668246445)}
 }
+
+/* Treat adjacent booking sections as one editorial chapter, without stacked empty space. */
+#performance.performance-section{padding-bottom:clamp(36px,4vw,64px)}
+#works.works-section{padding-top:clamp(36px,4vw,64px);background:linear-gradient(115deg,#101510,#172219)}
+#works .works-grid{gap:clamp(14px,2vw,26px)}
+#works .work-item{background:rgba(255,255,255,.025);border-top-color:rgba(196,173,120,.65)}
+#works .works-next{display:flex;justify-content:flex-end;margin-top:24px}
+#works .works-next .editorial-text-link{min-height:44px}
+#live .live-past{margin-bottom:0}
+#music .music-category-beyond{margin-bottom:0}
+#social.sns-section{padding-block:clamp(48px,5.5vw,80px)}
+#contact.contact-section{min-height:0}
+@media(max-width:600px){
+ #performance.performance-section{padding-bottom:32px}
+ #works.works-section{padding-top:32px}
+ #works .works-next{justify-content:flex-start;margin-top:20px}
+ #social.sns-section{padding-block:48px}
+}
