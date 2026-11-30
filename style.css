@@ -3662,3 +3662,18 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
  #live .live-event-info h4{overflow-wrap:anywhere}
  #live .live-recent .live-event-date{font-size:13px;letter-spacing:.06em}
 }
+
+/* Dark editorial typography: clear hierarchy and readable labels, without changing photography. */
+#music,#works{--editorial-reading:#ded9cb;--editorial-label:#d6c58d}
+#music .music-section-number,#music .music-section-label,#music .music-category-label,#music .music-card-type,#music .music-closing p,#works .section-number,#works .section-label,#works .work-info>span{color:var(--editorial-label)}
+#music .music-intro,#music .music-category-description,#music .music-video-heading>p:last-child,#music .music-video-description>p,#music .music-card-content>p:not(.music-card-type),#works .work-info>p{color:var(--editorial-reading)}
+#music .music-card-content>p:not(.music-card-type),#works .work-info>p{font-size:clamp(14px,1vw,16px);line-height:1.9;overflow-wrap:anywhere;line-break:strict}
+#music .music-category-description,#music .music-video-heading>p:last-child{font-size:14px;line-height:1.85}
+#music .music-intro{font-size:clamp(14px,1.05vw,16px);line-height:2}
+#music .music-card-type{font-size:clamp(13px,1vw,16px);letter-spacing:.13em}
+#works .work-info>span{display:block;font-size:11px;line-height:1.5;letter-spacing:.14em}
+#music .film-source-link{font-size:13px;color:var(--editorial-label)}
+#music .music-youtube-link{font-size:12px;letter-spacing:.12em;color:var(--editorial-label)}
+#music .music-card-number,#music .music-art-label,#music .film-preview-label{color:#eee9dc;background:#101510;text-shadow:none}
+#music .music-card-number{padding:3px 8px;font-size:14px;line-height:1.4}
+#music .music-art-label,#music .film-preview-label{font-size:11px;line-height:1.4}

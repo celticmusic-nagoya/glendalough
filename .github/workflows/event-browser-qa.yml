@@ -173,6 +173,36 @@ jobs:
                 const resultLive={width,checked:newLive.rows.length,baselineMinimum:Math.min(...oldLive.rows.map(x=>x.ratio)),candidateMinimum:Math.min(...newLive.rows.map(x=>x.ratio)),baselineBelow45:oldLive.rows.filter(x=>x.ratio<4.5).length,candidateBelow45:newLive.rows.filter(x=>x.ratio<4.5).length};
                 require('node:fs').writeFileSync('screenshots/live-contrast-'+width+'.json',JSON.stringify({summary:resultLive,baseline:oldLive,candidate:newLive},null,2));
                 console.log('LIVE_CONTRAST '+JSON.stringify(resultLive));
+                // Opaque text badges have a known local background, independent of the photograph.
+                // Ordinary dark-section text uses a deliberately brighter reference than the current gradients.
+                const editorialPalette=async p=>p.evaluate(()=>{
+                  const groups=[
+                    ['#music .music-card-number,#music .music-art-label,#music .film-preview-label',true,11],
+                    ['#music .music-section-number,#music .music-section-label,#music .music-category-label,#music .music-card-type,#music .music-closing p,#works .section-number,#works .section-label,#works .work-info>span',false,0],
+                    ['#music .music-intro,#music .music-category-description,#music .music-video-heading>p:last-child,#music .music-video-description>p,#music .music-card-content>p:not(.music-card-type),#works .work-info>p',false,0],
+                    ['#music .film-source-link,#music .music-youtube-link',false,12]
+                  ];
+                  const parse=c=>{const m=c.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/);if(!m)throw Error('Unsupported color '+c);return [...m.slice(1,4).map(Number),m[4]===undefined?1:Number(m[4])]};
+                  const lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+                  const blend=(a,b)=>a.slice(0,3).map((x,i)=>x*a[3]+b[i]*(1-a[3]));
+                  const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+                  const rows=groups.flatMap(([selector,badge,min])=>[...document.querySelectorAll(selector)].map(e=>{
+                    const s=getComputedStyle(e),fg=parse(s.color),bg=parse(s.backgroundColor);
+                    // The white-image case bounds dark/translucent badge backings; this is not pixel sampling.
+                    const background=badge?blend(bg,[255,255,255]):[52,68,56];
+                    return {selector,text:e.textContent.trim().slice(0,64),badge,min,color:s.color,background:s.backgroundColor,alpha:fg[3],backgroundAlpha:bg[3],fontSize:parseFloat(s.fontSize),ratio:+ratio(blend(fg,background),background).toFixed(3)};
+                  }));
+                  return rows;
+                });
+                const oldEditorial=await editorialPalette(baseline),newEditorial=await editorialPalette(page);
+                assert.equal(newEditorial.length,oldEditorial.length);
+                assert(newEditorial.length>=35);
+                assert(newEditorial.every(x=>x.alpha===1&&x.ratio>=4.5&&x.fontSize>=x.min),'Editorial text contrast or size: '+JSON.stringify(newEditorial.filter(x=>x.alpha!==1||x.ratio<4.5||x.fontSize<x.min)));
+                assert(newEditorial.filter(x=>x.badge).length===15);
+                assert(newEditorial.filter(x=>x.badge).every(x=>x.backgroundAlpha===1),'Image labels must have opaque backing');
+                const editorialResult={width,checked:newEditorial.length,labels:newEditorial.filter(x=>x.badge).length,baselineBelow45:oldEditorial.filter(x=>x.ratio<4.5).length,candidateBelow45:newEditorial.filter(x=>x.ratio<4.5).length,baselineMinimum:Math.min(...oldEditorial.map(x=>x.ratio)),candidateMinimum:Math.min(...newEditorial.map(x=>x.ratio)),candidateBadgeMinimum:Math.min(...newEditorial.filter(x=>x.badge).map(x=>x.ratio))};
+                require('node:fs').writeFileSync('screenshots/editorial-contrast-'+width+'.json',JSON.stringify({summary:editorialResult,baseline:oldEditorial,candidate:newEditorial},null,2));
+                console.log('EDITORIAL_CONTRAST '+JSON.stringify(editorialResult));
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
