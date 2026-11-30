@@ -256,7 +256,7 @@ jobs:
                 assert.deepEqual(newGallery.entries.map(x=>x.src),oldGallery.entries.map(x=>x.src).filter(src=>src!=='images/web/hero-1280.webp'),'Documentary photo source/order changed');
                 assert.equal(new Set(newGallery.entries.map(x=>x.src)).size,5);
                 assert(await page.locator('#about .about-image img').getAttribute('src')==='images/web/hero-1280.webp');
-                assert.deepEqual(newGallery.rows.map(x=>x.count),width<=600?[2,1,2]:[2,3]);
+                assert.deepEqual(newGallery.rows.map(x=>x.count),width<=600?[2,1,2]:[3,2]);
                 assert(newGallery.entries.every(x=>x.fit==='contain'&&x.transform==='none'&&x.fill>=.985),'Photo framing regression: '+JSON.stringify(newGallery.entries));
                 assert(newGallery.rows.every(r=>r.heightSpread<=1.5&&Math.abs(r.left-newGallery.left)<=1.5&&Math.abs(r.right-newGallery.right)<=1.5),'Gallery row geometry: '+JSON.stringify(newGallery.rows));
                 const layoutResult={width,rows:newGallery.rows.map(x=>x.count),baselineMeanFill:oldGallery.entries.reduce((a,x)=>a+x.fill,0)/oldGallery.entries.length,candidateMeanFill:newGallery.entries.reduce((a,x)=>a+x.fill,0)/newGallery.entries.length,candidateMinimumFill:Math.min(...newGallery.entries.map(x=>x.fill))};
