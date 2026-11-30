@@ -42,6 +42,15 @@ try{
   }
   await writeFile(root+'/experiment-fonts/noto.css',localCSS);
   await writeFile(root+'/candidate.html',original.split(fontURL).join('experiment-fonts/noto.css'));
+  // A second, safer experimental configuration retains the original full Google Fonts
+  // stylesheet, but prefers the static subset only for its known unicode range.
+  const ranges=[...chars].map(c=>'U+'+c.codePointAt(0).toString(16).toUpperCase()).join(',');
+  const aliasCSS=localCSS.replace(/font-family:\s*['"]?Noto Serif JP['"]?\s*;/g,'font-family: "Noto Serif JP Static";').replace(/@font-face\s*\{/g,'@font-face {\n  unicode-range: '+ranges+';');
+  assert(aliasCSS.includes('font-family: "Noto Serif JP Static";'));
+  await writeFile(root+'/experiment-fonts/noto-static.css',aliasCSS);
+  const fallbackHead='<link rel="stylesheet" href="experiment-fonts/noto-static.css" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="experiment-fonts/noto-static.css"></noscript><style>:root{--serif:"Noto Serif JP Static","Noto Serif JP",serif;--editorial:"Cormorant Garamond","Noto Serif JP Static","Noto Serif JP",serif}</style>';
+  assert.equal(original.split('</head>').length,2);
+  await writeFile(root+'/fallback.html',original.replace('</head>',fallbackHead+'</head>'));
   // Keep only receipts and screenshots as artifacts, not font binaries.
   await writeFile(out+'/subset-receipt.json',JSON.stringify({characters:[...chars].length,urlLength:subsetURL.length,inventory,scope:'Static home page only; arbitrary user-entered glyphs not certified; license/version review needed before production.'},null,2));
   console.log('SUBSET_RECEIPT '+JSON.stringify({characters:[...chars].length,urlLength:subsetURL.length,files:inventory.length,bytes:inventory.reduce((s,x)=>s+x.bytes,0)}));
@@ -87,4 +96,70 @@ try{
     console.log('SUBSET_COMPARISON '+JSON.stringify(summary));
   }
   await writeFile(out+'/summary.json',JSON.stringify(report,null,2));
+  // Do not adopt a subset-only font for a free-text form. Test arbitrary characters
+  // absent from the static text and compare the actual glyph provider against full Noto.
+  const missing=[...'髙﨑齋邊邉龍龜鷹鷲櫻澤濱嶋壽鬱薔薇鯨鶴藍梟藤瀧翠榊彌'].filter(c=>!chars.includes(c)).join('');
+  assert([...missing].length>=8,'Insufficient unseen Japanese characters');
+  const fallbackReport=[];
+  for(const width of [390,1440]){
+    const outcomes={};
+    for(const variant of width===390?['base','fallback']:['fallback','base']){
+      const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
+      const responses=[];
+      page.on('response',r=>{if(/fonts\.(googleapis|gstatic)\.com|experiment-fonts/.test(r.url()))responses.push({url:r.url(),status:r.status()})});
+      await page.addInitScript(()=>{
+        const evidence={tasks:[],lcp:[]};window.__fontExperiment=evidence;
+        for(const [type,fn] of [['longtask',e=>evidence.tasks.push(e.duration)],['largest-contentful-paint',e=>evidence.lcp.push(e.startTime)]]){
+          try{new PerformanceObserver(list=>list.getEntries().forEach(fn)).observe({type,buffered:true})}catch{}
+        }
+      });
+      const cdp=await page.context().newCDPSession(page);
+      await cdp.send('Performance.enable');
+      await cdp.send('Emulation.setCPUThrottlingRate',{rate:width===390?4:1});
+      const nav=await page.goto(url+(variant==='fallback'?'fallback.html':''),{waitUntil:'domcontentloaded'});
+      assert(nav.ok());
+      await page.waitForFunction(()=>[...document.querySelectorAll('link[rel=stylesheet]')].every(l=>l.media!=='print'),{},{timeout:20000});
+      await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>setTimeout(r,Math.max(0,6500-performance.now())))});
+      const before=await page.evaluate(()=>({height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth,fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),observed:performance.now(),performance:window.__fontExperiment,staticNodes:[...document.querySelectorAll('#hero-title,.hero-japanese,#about .lead,#music .music-card-content,#contact label')].map(e=>{const r=e.getBoundingClientRect();const range=document.createRange();range.selectNodeContents(e);return {text:e.textContent,rect:[r.x,r.y,r.width,r.height],lines:[...range.getClientRects()].map(b=>[b.x,b.y,b.width,b.height])}})}));
+      const metrics=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
+      const initialRequests=responses.length;
+      assert.equal(before.width,width);
+      if(variant==='fallback')assert(before.fonts.some(f=>f.includes('Noto Serif JP Static')),'Static alias was not loaded');
+      // Fill only dummy values; do not dispatch any submit event or network request to Formspree.
+      await page.locator('#name').fill(missing.slice(0,4));
+      await page.locator('#email').fill('qa@example.invalid');
+      await page.locator('#event-type').selectOption('other');
+      await page.locator('#message').fill(missing);
+      await page.evaluate(async text=>{
+        const textarea=document.querySelector('#message'),cs=getComputedStyle(textarea);
+        const probe=document.createElement('span');
+        probe.id='font-fallback-probe';
+        probe.textContent=text;
+        probe.style.cssText='position:absolute;left:0;top:0;opacity:0;pointer-events:none;white-space:nowrap';
+        for(const p of ['fontFamily','fontWeight','fontSize','fontStyle'])probe.style[p]=cs[p];
+        document.body.append(probe);
+        await document.fonts.ready;
+      },missing);
+      await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+      const {root:dom}=await cdp.send('DOM.getDocument');
+      const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:dom.nodeId,selector:'#font-fallback-probe'});
+      const used=(await cdp.send('CSS.getPlatformFontsForNode',{nodeId})).fonts;
+      const form=await page.evaluate(()=>({valid:document.querySelector('#contact form').checkValidity(),message:document.querySelector('#message').value,font:getComputedStyle(document.querySelector('#message')).fontFamily}));
+      assert(form.valid&&form.message===missing);
+      assert(used.length>0,'No glyph evidence');
+      await page.locator('#message').scrollIntoViewIfNeeded();
+      await page.screenshot({path:out+'/'+width+'-'+variant+'-input.png',animations:'disabled'});
+      outcomes[variant]={before,initialRequests,afterRequests:responses.length,used,form,layoutMs:metrics.LayoutDuration*1000,recalcMs:metrics.RecalcStyleDuration*1000};
+      await page.close();
+    }
+    const a=outcomes.base,b=outcomes.fallback;
+    const sameGeometry=JSON.stringify(a.before.staticNodes)===JSON.stringify(b.before.staticNodes);
+    const sameGlyphProvider=JSON.stringify(a.used)===JSON.stringify(b.used);
+    const result={width,unseenCharacters:[...missing].length,initialRequests:[a.initialRequests,b.initialRequests],requestsAfterInput:[a.afterRequests,b.afterRequests],height:[a.before.height,b.before.height],sameGeometry,sameGlyphProvider,usedFonts:[a.used,b.used],layoutMs:[a.layoutMs,b.layoutMs],recalcMs:[a.recalcMs,b.recalcMs],observedLCP:[a.before.performance.lcp.at(-1)??null,b.before.performance.lcp.at(-1)??null],blockingProxy:[a,b].map(x=>x.before.performance.tasks.reduce((s,t)=>s+Math.max(0,t-50),0)),formValid:[a.form.valid,b.form.valid]};
+    fallbackReport.push(result);
+    await writeFile(out+'/'+width+'-safe-fallback.json',JSON.stringify({result,outcomes},null,2));
+    console.log('SAFE_FALLBACK '+JSON.stringify(result));
+  }
+  await writeFile(out+'/safe-fallback-summary.json',JSON.stringify(fallbackReport,null,2));
+
 }finally{await browser.close()}
