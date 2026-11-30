@@ -260,6 +260,24 @@ jobs:
                 const layoutResult={width,rows:newGallery.rows.map(x=>x.count),baselineMeanFill:oldGallery.entries.reduce((a,x)=>a+x.fill,0)/oldGallery.entries.length,candidateMeanFill:newGallery.entries.reduce((a,x)=>a+x.fill,0)/newGallery.entries.length,candidateMinimumFill:Math.min(...newGallery.entries.map(x=>x.fill))};
                 require('node:fs').writeFileSync('screenshots/gallery-layout-'+width+'.json',JSON.stringify({summary:layoutResult,baseline:oldGallery,candidate:newGallery},null,2));
                 console.log('GALLERY_LAYOUT '+JSON.stringify(layoutResult));
+                // Compare actual chapter-end whitespace and CTA reachability without sending any form.
+                const chapterRhythm=async p=>p.evaluate(()=>{
+                  const performance=document.querySelector('#performance'),works=document.querySelector('#works'),live=document.querySelector('#live'),archive=live.querySelector('.live-past'),social=document.querySelector('#social'),music=document.querySelector('#music'),beyond=music.querySelector('.music-category-beyond'),video=document.querySelector('#music-video');
+                  const px=(e,prop)=>parseFloat(getComputedStyle(e)[prop]);
+                  const links=[...document.querySelectorAll('#performance a[href="#contact"],#works a[href="#contact"]')].map(a=>({text:a.textContent.trim(),height:a.getBoundingClientRect().height,visible:a.getBoundingClientRect().width>0&&getComputedStyle(a).visibility!=='hidden'}));
+                  return {bookingSeam:px(performance,'paddingBottom')+px(works,'paddingTop'),liveTrailing:live.getBoundingClientRect().bottom-archive.getBoundingClientRect().bottom,musicGap:video.getBoundingClientRect().top-beyond.getBoundingClientRect().bottom,socialPadding:px(social,'paddingTop')+px(social,'paddingBottom'),links,socialDuplicate:social.querySelectorAll('a[href="#music-video"]').length,galleryVideo:document.querySelectorAll('#gallery a[href="#music-video"]').length};
+                });
+                const oldChapters=await chapterRhythm(baseline),newChapters=await chapterRhythm(page);
+                assert(newChapters.bookingSeam<oldChapters.bookingSeam,'Booking chapter gap not reduced');
+                assert(newChapters.liveTrailing<oldChapters.liveTrailing,'LIVE trailing gap not reduced');
+                assert(newChapters.musicGap<=oldChapters.musicGap+1,'MUSIC gap increased');
+                assert(newChapters.socialPadding<oldChapters.socialPadding,'SNS padding not reduced');
+                assert.equal(newChapters.links.length,2);
+                assert(newChapters.links.every(x=>x.visible&&x.height>=44));
+                assert.equal(newChapters.socialDuplicate,0);
+                assert.equal(newChapters.galleryVideo,1);
+                require('node:fs').writeFileSync('screenshots/chapter-rhythm-'+width+'.json',JSON.stringify({width,baseline:oldChapters,candidate:newChapters},null,2));
+                console.log('CHAPTER_RHYTHM '+JSON.stringify({width,bookingBefore:oldChapters.bookingSeam,bookingAfter:newChapters.bookingSeam,liveBefore:oldChapters.liveTrailing,liveAfter:newChapters.liveTrailing,musicBefore:oldChapters.musicGap,musicAfter:newChapters.musicGap,socialBefore:oldChapters.socialPadding,socialAfter:newChapters.socialPadding,bookingLinks:newChapters.links.length}));
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
