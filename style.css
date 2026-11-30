@@ -3778,3 +3778,29 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
  #contact .contact-form{gap:14px;padding:20px 14px}
  #contact .form-submit .button{width:100%;justify-content:center}
 }
+
+/* Mobile music: retain the six complete illustrations and readable text, with a compact film index. */
+@media(max-width:600px){
+ #music .music-section-heading{margin-bottom:28px}
+ #music .music-intro{margin-top:16px}
+ #music .music-category-heading{margin-bottom:18px;gap:12px}
+ #music .music-category-description{margin-top:10px}
+ #music .music-card-grid{gap:18px}
+ #music .music-card-content{padding:12px 2px 18px}
+ #music .music-card-type{margin-bottom:6px}
+ #music .music-card-content h4{margin-bottom:8px}
+ #music .music-card-content>p:not(.music-card-type){margin-bottom:0}
+ #music .music-category-beyond::before{margin-bottom:28px}
+ #music .music-video-heading{margin-bottom:18px}
+ #music .music-video-content{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+ #music .music-film-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;max-width:none}
+ #music .music-film-card .film-stage{min-width:0}
+ #music .music-film-card .film-source-link{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:8px 2px;min-height:44px}
+ #music .film-play{width:44px;height:44px;font-size:16px}
+ #music .film-preview-label{left:5px;bottom:5px;padding:3px 5px;letter-spacing:.07em}
+ #music .music-film-card:has(iframe){grid-template-columns:minmax(0,1fr)}
+ #music .music-film-card:has(iframe) .film-stage{aspect-ratio:4/5}
+ #music .music-film-card:has(iframe) .film-source-link{flex-direction:row;justify-content:space-between}
+ #music .music-video-description{margin-top:20px}
+ #music .music-video-description p{margin-bottom:12px}
+}
