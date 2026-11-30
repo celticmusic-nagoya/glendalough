@@ -3677,3 +3677,18 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 #music .music-card-number,#music .music-art-label,#music .film-preview-label{color:#eee9dc;background:#101510;text-shadow:none}
 #music .music-card-number{padding:3px 8px;font-size:14px;line-height:1.4}
 #music .music-art-label,#music .film-preview-label{font-size:11px;line-height:1.4}
+
+/* Align chapter typography, including LIVE which is not a .section. */
+#about .section-heading>div,#live .section-heading>div,#works .section-heading>div,#gallery .section-heading>div{min-width:0}
+#about .section-heading h2,#live .section-heading h2,#works .section-heading h2,#gallery .section-heading h2{font-family:var(--display);font-size:clamp(38px,5.4vw,76px);font-weight:500;letter-spacing:.035em;line-height:1.08;text-wrap:balance}
+#about .section-heading .section-number,#live .section-heading .section-number,#works .section-heading .section-number,#gallery .section-heading .section-number{flex:none}
+#music .music-section-heading h2{line-height:1.02;text-wrap:balance}
+#live .live-block-heading h3{font-size:clamp(25px,4.1vw,44px);line-height:1.12;text-wrap:balance}
+#live .live-recent .live-block-heading h3{font-size:clamp(22px,3vw,32px)}
+@media(max-width:600px){
+ #about .section-heading,#live .section-heading,#works .section-heading,#gallery .section-heading{gap:12px}
+ #about .section-heading h2,#live .section-heading h2,#works .section-heading h2,#gallery .section-heading h2{font-size:clamp(22px,7.1vw,42px);letter-spacing:.015em;line-height:1.14}
+ #music .music-section-heading h2{font-size:clamp(34px,11vw,64px);line-height:1.02}
+ #live .live-block-heading h3{font-size:clamp(23px,6.5vw,34px)}
+ #live .live-recent .live-block-heading h3{font-size:clamp(21px,5.5vw,28px)}
+}
