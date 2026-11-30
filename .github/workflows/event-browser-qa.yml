@@ -428,10 +428,23 @@ jobs:
                 await page.locator('#performance').screenshot({path:'screenshots/performance-section-'+width+'.png'});
                 await page.locator('#works').screenshot({path:'screenshots/works-'+width+'.png'});
                 if(width===390||width===1440){
-                  const jpeg=await page.locator('#works').screenshot({type:'jpeg',quality:55,animations:'disabled'});
-                  const encoded=jpeg.toString('base64');
-                  for(let i=0;i<encoded.length;i+=2048)console.log('BOOKING_PREVIEW '+width+' '+i+' '+encoded.slice(i,i+2048));
-                  console.log('BOOKING_PREVIEW_LENGTH '+width+' '+encoded.length);
+                  // Scroll directly to the CTA and verify the hit-test, before capturing its own rectangle.
+                  const cta=page.locator('#works .works-next a[href="#contact"]');
+                  await cta.evaluate(e=>{document.activeElement?.blur();e.scrollIntoView({block:'center',behavior:'instant'})});
+                  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+                  const hit=await cta.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return {width:r.width,height:r.height,x,y,hit:e.contains(document.elementFromPoint(x,y)),opacity:getComputedStyle(e).opacity,color:getComputedStyle(e).color}});
+                  assert(hit.hit&&hit.height>=44&&hit.opacity==='1','Booking CTA obscured: '+JSON.stringify(hit));
+                  console.log('BOOKING_CTA_VISIBLE '+JSON.stringify({width,...hit}));
+                  for(const [kind,locator] of [['CTA',cta],['SECTION',page.locator('#works')]]){
+                    if(kind==='SECTION'){
+                      await locator.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+                      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+                    }
+                    const jpeg=await locator.screenshot({type:'jpeg',quality:65,animations:'disabled'});
+                    const encoded=jpeg.toString('base64');
+                    for(let i=0;i<encoded.length;i+=2048)console.log('BOOKING_'+kind+' '+width+' '+i+' '+encoded.slice(i,i+2048));
+                    console.log('BOOKING_'+kind+'_LENGTH '+width+' '+encoded.length);
+                  }
                 }
 
                 const rhythm=await page.evaluate(()=>{
