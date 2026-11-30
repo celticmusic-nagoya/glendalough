@@ -109,29 +109,88 @@
     "location_verified": false
   },
   {
-    "path": "images/editorial/gallery-instrument-detail.webp",
-    "sha256": "b75e6b31bacf11e6434973d725ab42705f8cc63abe859304bc405a0196833a66",
-    "source_type": "owner_supplied_video_frame",
-    "source_filename": "VID20260910183229.mp4",
-    "source_video_sha256": "f43c562f68b7fc51c9166eb8fed9a68702ee8eee43edf688c9088a65e053e0f6",
-    "nominal_second": 25.3,
-    "crop_resized_frame": [
-      0,
-      400,
-      1080,
-      1100
-    ],
+    "path": "images/editorial/gallery-festival-ensemble.webp",
+    "sha256": "20e645184122aeb2455f65c6684df2f3c7ab79a4d652a44383fe2afbb21f585b",
+    "source_type": "owner_supplied_photo",
+    "source_filename": "1786188584192.jpg",
+    "source_photo_sha256": "64403e1a8e60277197e363e45bb04d4c21297450f2c1b37dae4c7e5c31c9c6f5",
+    "exif_orientation_normalized": true,
     "grade": {
-      "gamma": 0.85,
-      "contrast": 1.035,
+      "contrast": 1.025,
       "saturation": 0.95,
-      "unsharp_radius": 0.8,
-      "unsharp_percent": 35,
-      "unsharp_threshold": 5
+      "unsharp_radius": 0.7,
+      "unsharp_percent": 30,
+      "unsharp_threshold": 4
     },
     "dimensions": [
       1080,
-      700
+      810
+    ],
+    "location_verified": false
+  },
+  {
+    "path": "images/editorial/gallery-festival-strings.webp",
+    "sha256": "1984ab586c083ad0c1d91d02d25e6f4671fc0673c1ada895eec9386f0aba2a8c",
+    "source_type": "owner_supplied_photo",
+    "source_filename": "1786188587594.jpg",
+    "source_photo_sha256": "094fb52c855c9142ce47bf4f62df634be8265e17f32997ffa1746ca58546045b",
+    "exif_orientation_normalized": true,
+    "grade": {
+      "contrast": 1.025,
+      "saturation": 0.95,
+      "unsharp_radius": 0.7,
+      "unsharp_percent": 30,
+      "unsharp_threshold": 4
+    },
+    "dimensions": [
+      810,
+      1080
+    ],
+    "location_verified": false
+  },
+  {
+    "path": "images/editorial/gallery-festival-accordion-guitar.webp",
+    "sha256": "942e510fd71248bfa3e7a4bd3980062f407ac1bb0346a255f269517b82ed29c9",
+    "source_type": "owner_supplied_photo",
+    "source_filename": "1786188589016.jpg",
+    "source_photo_sha256": "a91543bb7993219d94792b54810c348bf6ded7a525bfa4a8800603b9fe7d57df",
+    "exif_orientation_normalized": true,
+    "grade": {
+      "contrast": 1.025,
+      "saturation": 0.95,
+      "unsharp_radius": 0.7,
+      "unsharp_percent": 30,
+      "unsharp_threshold": 4
+    },
+    "dimensions": [
+      810,
+      1080
+    ],
+    "location_verified": false
+  },
+  {
+    "path": "images/editorial/gallery-street-audience.webp",
+    "sha256": "bdad3e17633dd1e46fef8e288c90c6a0f4a78a1c6493523c103b78822c3afaf3",
+    "source_type": "owner_supplied_video_frame",
+    "source_filename": "lv_0_20260516010002.mp4",
+    "source_video_sha256": "9e577170b2ae73d067e610d209f10a1c97efd3fc2c24704961699909b43d76c7",
+    "nominal_second": 15.4,
+    "crop": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "grade": {
+      "contrast": 1.025,
+      "saturation": 0.95,
+      "unsharp_radius": 0.7,
+      "unsharp_percent": 30,
+      "unsharp_threshold": 4
+    },
+    "dimensions": [
+      1080,
+      608
     ],
     "location_verified": false
   }
