@@ -3697,18 +3697,15 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 #gallery .gallery-grid{--gallery-gap:clamp(12px,1.6vw,24px);display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--gallery-gap)}
 #gallery .gallery-grid .gallery-item:nth-child(n){flex:0 0 auto;height:auto;min-width:0;aspect-ratio:var(--photo-ratio);overflow:hidden;background:transparent}
 #gallery .gallery-grid .gallery-item img{object-fit:contain;object-position:center;transform:none}
-#gallery .gallery-grid .gallery-item:nth-child(1){--photo-ratio:960/843;width:calc((100% - 2 * var(--gallery-gap)) * 0.408287923)}
-#gallery .gallery-grid .gallery-item:nth-child(2){--photo-ratio:1080/1270;width:calc((100% - 2 * var(--gallery-gap)) * 0.304889810)}
-#gallery .gallery-grid .gallery-item:nth-child(3){--photo-ratio:1152/1440;width:calc((100% - 2 * var(--gallery-gap)) * 0.286822266)}
-#gallery .gallery-grid .gallery-item:nth-child(4){--photo-ratio:1080/608;width:calc((100% - 2 * var(--gallery-gap)) * 0.434824748)}
-#gallery .gallery-grid .gallery-item:nth-child(5){--photo-ratio:900/1175;width:calc((100% - 2 * var(--gallery-gap)) * 0.187498899)}
-#gallery .gallery-grid .gallery-item:nth-child(6){--photo-ratio:1080/700;width:calc((100% - 2 * var(--gallery-gap)) * 0.377676353)}
+#gallery .gallery-grid .gallery-item:nth-child(1){--photo-ratio:1080/1270;width:calc((100% - 2 * var(--gallery-gap)) * 0.248166267)}
+#gallery .gallery-grid .gallery-item:nth-child(2){--photo-ratio:1152/1440;width:calc((100% - 2 * var(--gallery-gap)) * 0.233460117)}
+#gallery .gallery-grid .gallery-item:nth-child(3){--photo-ratio:1080/608;width:calc((100% - 2 * var(--gallery-gap)) * 0.518373616)}
+#gallery .gallery-grid .gallery-item:nth-child(4){--photo-ratio:900/1175;width:calc((100% - 1 * var(--gallery-gap)) * 0.331753555)}
+#gallery .gallery-grid .gallery-item:nth-child(5){--photo-ratio:1080/700;width:calc((100% - 1 * var(--gallery-gap)) * 0.668246445)}
 @media(max-width:600px){
- #gallery .gallery-grid .gallery-item:nth-child(1),#gallery .gallery-grid .gallery-item:nth-child(4){width:100%}
- #gallery .gallery-grid .gallery-item:nth-child(2){width:calc((100% - var(--gallery-gap)) * 0.515267176)}
- #gallery .gallery-grid .gallery-item:nth-child(3){width:calc((100% - var(--gallery-gap)) * 0.484732824)}
- #gallery .gallery-grid .gallery-item:nth-child(5){width:calc((100% - var(--gallery-gap)) * 0.331753555)}
- #gallery .gallery-grid .gallery-item:nth-child(6){width:calc((100% - var(--gallery-gap)) * 0.668246445)}
+ #gallery .gallery-grid .gallery-item:nth-child(3){width:100%}
+ #gallery .gallery-grid .gallery-item:nth-child(1){width:calc((100% - var(--gallery-gap)) * 0.515267176)}
+ #gallery .gallery-grid .gallery-item:nth-child(2){width:calc((100% - var(--gallery-gap)) * 0.484732824)}
 }
 
 /* Treat adjacent booking sections as one editorial chapter, without stacked empty space. */
