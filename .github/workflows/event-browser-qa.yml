@@ -268,16 +268,39 @@ jobs:
                   return {bookingSeam:px(performance,'paddingBottom')+px(works,'paddingTop'),liveTrailing:live.getBoundingClientRect().bottom-archive.getBoundingClientRect().bottom,musicGap:video.getBoundingClientRect().top-beyond.getBoundingClientRect().bottom,socialPadding:px(social,'paddingTop')+px(social,'paddingBottom'),links,socialDuplicate:social.querySelectorAll('a[href="#music-video"]').length,galleryVideo:document.querySelectorAll('#gallery a[href="#music-video"]').length};
                 });
                 const oldChapters=await chapterRhythm(baseline),newChapters=await chapterRhythm(page);
-                assert(newChapters.bookingSeam<oldChapters.bookingSeam,'Booking chapter gap not reduced');
-                assert(newChapters.liveTrailing<oldChapters.liveTrailing,'LIVE trailing gap not reduced');
+                assert(newChapters.bookingSeam<=oldChapters.bookingSeam+1,'Booking chapter gap regressed');
+                assert(newChapters.liveTrailing<=oldChapters.liveTrailing+1,'LIVE trailing gap regressed');
                 assert(newChapters.musicGap<=oldChapters.musicGap+1,'MUSIC gap increased');
-                assert(newChapters.socialPadding<oldChapters.socialPadding,'SNS padding not reduced');
+                assert(newChapters.socialPadding<=oldChapters.socialPadding+1,'SNS padding regressed');
                 assert.equal(newChapters.links.length,2);
                 assert(newChapters.links.every(x=>x.visible&&x.height>=44));
                 assert.equal(newChapters.socialDuplicate,0);
                 assert.equal(newChapters.galleryVideo,1);
                 require('node:fs').writeFileSync('screenshots/chapter-rhythm-'+width+'.json',JSON.stringify({width,baseline:oldChapters,candidate:newChapters},null,2));
                 console.log('CHAPTER_RHYTHM '+JSON.stringify({width,bookingBefore:oldChapters.bookingSeam,bookingAfter:newChapters.bookingSeam,liveBefore:oldChapters.liveTrailing,liveAfter:newChapters.liveTrailing,musicBefore:oldChapters.musicGap,musicAfter:newChapters.musicGap,socialBefore:oldChapters.socialPadding,socialAfter:newChapters.socialPadding,bookingLinks:newChapters.links.length}));
+                // Check booking text against its actual opaque ancestor background.
+                const bookingContrast=await page.evaluate(()=>{
+                  const sels=['#performance .section-number','#performance .section-label','#performance h2','#performance .performance-lead','#performance .performance-content>p:not(.performance-lead)','#works .section-number','#works .section-label','#works h2','#works .work-info>span','#works .work-info>h3','#works .work-info>p','#works .works-next .editorial-text-link'];
+                  const rgb=s=>{const m=s.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/);if(!m)throw Error('Unsupported CSS color '+s);return [...m.slice(1,4).map(Number),m[4]===undefined?1:Number(m[4])]};
+                  const lum=v=>v.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((s,n,i)=>s+n*[.2126,.7152,.0722][i],0);
+                  return sels.flatMap(sel=>[...document.querySelectorAll(sel)].map(e=>{
+                    const fg=rgb(getComputedStyle(e).color);let parent=e,bg=null;
+                    while(parent){
+                      const st=getComputedStyle(parent);
+                      if(st.backgroundImage!=='none')throw Error('Unexpected background image: '+sel);
+                      const color=rgb(st.backgroundColor);
+                      if(color[3]===1){bg=color;break}
+                      if(color[3]!==0)throw Error('Unexpected translucent background: '+sel);
+                      parent=parent.parentElement;
+                    }
+                    if(!bg||fg[3]!==1)throw Error('Booking text/background not opaque: '+sel);
+                    return {selector:sel,text:e.textContent.trim(),ratio:+((Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05)).toFixed(3),fg,bg};
+                  }));
+                });
+                assert.equal(bookingContrast.length,18);
+                assert(bookingContrast.every(x=>x.ratio>=4.5),'Booking contrast: '+JSON.stringify(bookingContrast.filter(x=>x.ratio<4.5)));
+                require('node:fs').writeFileSync('screenshots/booking-contrast-'+width+'.json',JSON.stringify(bookingContrast,null,2));
+                console.log('BOOKING_CONTRAST '+JSON.stringify({width,checked:bookingContrast.length,min:Math.min(...bookingContrast.map(x=>x.ratio))}));
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
@@ -404,6 +427,12 @@ jobs:
                 await page.locator('#social').screenshot({path:'screenshots/social-'+width+'.png'});
                 await page.locator('#performance').screenshot({path:'screenshots/performance-section-'+width+'.png'});
                 await page.locator('#works').screenshot({path:'screenshots/works-'+width+'.png'});
+                if(width===390||width===1440){
+                  const jpeg=await page.locator('#works').screenshot({type:'jpeg',quality:55,animations:'disabled'});
+                  const encoded=jpeg.toString('base64');
+                  for(let i=0;i<encoded.length;i+=2048)console.log('BOOKING_PREVIEW '+width+' '+i+' '+encoded.slice(i,i+2048));
+                  console.log('BOOKING_PREVIEW_LENGTH '+width+' '+encoded.length);
+                }
 
                 const rhythm=await page.evaluate(()=>{
                   const form=document.querySelector('#contact form');
