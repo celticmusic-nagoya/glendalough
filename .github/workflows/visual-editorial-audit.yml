@@ -5,6 +5,9 @@ on:
       - '.github/workflows/visual-editorial-audit.yml'
       - 'scripts/audit_visual_viewports.mjs'
       - 'scripts/audit_visual_contact_sheet.py'
+      - 'index.html'
+      - 'style.css'
+      - 'style.min.css'
   workflow_dispatch:
 permissions:
   contents: read
