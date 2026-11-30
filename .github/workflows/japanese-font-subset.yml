@@ -1,0 +1,39 @@
+name: Japanese font subset experiment
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/japanese-font-subset.yml'
+      - 'scripts/experiment_japanese_font_subset.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: japanese-font-subset-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Generate temporary static-page subset and compare
+        run: |
+          mkdir -p /tmp/font-experiment/glendalough font-experiment
+          cp -a index.html style.min.css images /tmp/font-experiment/glendalough/
+          python3 -m http.server 8765 --directory /tmp/font-experiment >/tmp/font-experiment-http.log 2>&1 &
+          for n in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/glendalough/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8765/glendalough/ >/dev/null
+          git rev-parse HEAD > font-experiment/source-head.txt
+          node scripts/experiment_japanese_font_subset.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: japanese-font-experiment-evidence
+          path: font-experiment/
