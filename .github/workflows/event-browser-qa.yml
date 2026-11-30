@@ -375,6 +375,24 @@ jobs:
                 }else assert(Math.abs(newMusic.height-oldMusic.height)<=1,'Desktop music layout changed');
                 console.log('MUSIC_RHYTHM '+JSON.stringify({width,before:oldMusic.height,after:newMusic.height,artCards:newMusic.cards.length,films:newMusic.films}));
                 require('node:fs').writeFileSync('screenshots/music-rhythm-'+width+'.json',JSON.stringify({baseline:oldMusic,candidate:newMusic},null,2));
+                // Check footer targets and readable opaque foreground/background contrast.
+                const footerQA=await page.evaluate(()=>{
+                  const footer=document.querySelector('.footer');
+                  const rgb=s=>{const m=s.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/);if(!m)throw Error('Unsupported color '+s);return [...m.slice(1,4).map(Number),m[4]===undefined?1:Number(m[4])]};
+                  const lum=c=>c.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((a,b,i)=>a+b*[.2126,.7152,.0722][i],0);
+                  const bg=rgb(getComputedStyle(footer).backgroundColor);
+                  const ratio=fg=>(Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05);
+                  const entries=[...footer.querySelectorAll('.footer-nav a,.back-to-top,.footer-logo small,.footer-bottom p')].map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),fg=rgb(s.color);return {text:e.textContent.trim(),href:e.getAttribute('href'),height:r.height,width:r.width,font:parseFloat(s.fontSize),ratio:ratio(fg),opaque:fg[3]===1}});
+                  return {entries,opaque:bg[3]===1,navColumns:getComputedStyle(footer.querySelector('.footer-nav')).gridTemplateColumns};
+                });
+                assert(footerQA.opaque&&footerQA.entries.length>=11);
+                assert(footerQA.entries.every(x=>x.opaque&&x.ratio>=4.5&&x.font>=10));
+                assert(footerQA.entries.filter(x=>x.href).every(x=>x.height>=44&&x.width>0));
+                if(width<=600)assert.equal(footerQA.navColumns.split(' ').length,2);
+                const desktopNav=await page.locator('header .nav a').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().width>0).map(e=>({height:e.getBoundingClientRect().height,href:e.getAttribute('href')})));
+                if(width>900)assert(desktopNav.length===7&&desktopNav.every(x=>x.height>=44));
+                console.log('NAV_FOOTER_QA '+JSON.stringify({width,footerLinks:footerQA.entries.filter(x=>x.href).length,minimumRatio:Math.min(...footerQA.entries.map(x=>x.ratio)),minLinkHeight:Math.min(...footerQA.entries.filter(x=>x.href).map(x=>x.height)),navColumns:footerQA.navColumns,desktopNav:desktopNav.length}));
+                require('node:fs').writeFileSync('screenshots/nav-footer-'+width+'.json',JSON.stringify({footerQA,desktopNav},null,2));
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
@@ -496,6 +514,12 @@ jobs:
                 if(await page.locator('#menuButton').isVisible()){
                   await page.locator('#menuButton').click();
                   assert.equal(await page.locator('#menuButton').getAttribute('aria-expanded'),'true');
+                  const mobileTargets=await page.locator('#mobileNav a').evaluateAll(es=>es.map(e=>({height:e.getBoundingClientRect().height,width:e.getBoundingClientRect().width,href:e.getAttribute('href'),color:getComputedStyle(e).color})));
+                  assert(mobileTargets.length===7&&mobileTargets.every(x=>x.height>=48&&x.width>=44));
+                  assert.equal(await page.locator('#mobileNav').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(20, 29, 22)');
+                  console.log('MOBILE_MENU_TARGETS '+JSON.stringify({width,targets:mobileTargets}));
+                  if(width===390)await page.screenshot({path:'screenshots/mobile-menu-open-390.png',animations:'disabled'});
+
                   await page.keyboard.press('Escape');
                   assert.equal(await page.locator('#menuButton').getAttribute('aria-expanded'),'false');
                   assert(await page.locator('#mobileNav').evaluate(n=>n.inert&&getComputedStyle(n).visibility==='hidden'));
