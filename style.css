@@ -3825,3 +3825,15 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
  .footer .footer-nav a{border-bottom:1px solid #344238}
  .footer .footer-bottom{padding-top:16px;gap:4px}
 }
+
+/* Japanese editorial measure: let prose reflow without forced breaks. */
+#music .music-intro{max-width:32em;text-wrap:pretty;line-break:strict;word-break:normal}
+#music .music-category-description{max-width:26em;text-wrap:balance;line-break:strict;word-break:normal}
+#performance .performance-lead{max-width:none;text-wrap:balance;line-break:strict;word-break:normal}
+#about .about-text p:not(.lead):not([lang="en"]),#performance .performance-content>p:not(.section-label):not(.performance-lead),#social .sns-intro>p:not(.section-label),#contact .contact-lead{line-break:strict;word-break:normal;text-wrap:pretty}
+@media(min-width:901px){
+ #about .about-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,64px)}
+ #about .about-text{max-width:none}
+ #performance .performance-container{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,64px)}
+ #social .sns-intro>p:not(.section-label){max-width:34em}
+}
