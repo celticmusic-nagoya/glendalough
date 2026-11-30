@@ -51,6 +51,9 @@ try{
   const fallbackHead='<link rel="stylesheet" href="experiment-fonts/noto-static.css" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="experiment-fonts/noto-static.css"></noscript><style>:root{--serif:"Noto Serif JP Static","Noto Serif JP",serif;--editorial:"Cormorant Garamond","Noto Serif JP Static","Noto Serif JP",serif}</style>';
   assert.equal(original.split('</head>').length,2);
   await writeFile(root+'/fallback.html',original.replace('</head>',fallbackHead+'</head>'));
+  // Record the exact required characters and downloaded source URLs for the release gate.
+  await writeFile(out+'/required-characters.json',JSON.stringify([...chars].map(c=>c.codePointAt(0))));
+  await writeFile(out+'/source-css.txt',remoteCSS);
   // Keep only receipts and screenshots as artifacts, not font binaries.
   await writeFile(out+'/subset-receipt.json',JSON.stringify({characters:[...chars].length,urlLength:subsetURL.length,inventory,scope:'Static home page only; arbitrary user-entered glyphs not certified; license/version review needed before production.'},null,2));
   console.log('SUBSET_RECEIPT '+JSON.stringify({characters:[...chars].length,urlLength:subsetURL.length,files:inventory.length,bytes:inventory.reduce((s,x)=>s+x.bytes,0)}));

@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/japanese-font-subset.yml'
       - 'scripts/experiment_japanese_font_subset.mjs'
+      - 'scripts/check_japanese_font_release.py'
+      - 'licenses/noto-serif-jp/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +34,11 @@ jobs:
           curl -fsS http://127.0.0.1:8765/glendalough/ >/dev/null
           git rev-parse HEAD > font-experiment/source-head.txt
           node scripts/experiment_japanese_font_subset.mjs
+      - name: Inspect actual font binary and license metadata
+        run: |
+          python3 -m venv /tmp/fonttools-venv
+          /tmp/fonttools-venv/bin/pip install 'fonttools[woff]==4.59.1'
+          /tmp/fonttools-venv/bin/python scripts/check_japanese_font_release.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
