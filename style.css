@@ -3728,3 +3728,10 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
  #works .works-next{justify-content:flex-start;margin-top:20px}
  #social.sns-section{padding-block:48px}
 }
+
+/* One opaque booking chapter: retain the established dark-green palette without a gradient behind text. */
+#performance.performance-section,#works.works-section{background:#141d16}
+#works .work-item{background:#1b251d}
+#performance .performance-content>p:not(.performance-lead):not(.section-label),#works .work-info>p{color:#ded9cb}
+#performance .section-number,#performance .section-label,#works .works-next .editorial-text-link{color:#d6c58d}
+#works .works-next .editorial-text-link:hover{color:#eee8d9}
