@@ -320,6 +320,8 @@ jobs:
                 const oldRefinement=await refinement(baseline),newRefinement=await refinement(page);
                 assert(newRefinement.lines.at(-1).replace(/[。、\s]/g,'').length>=3,'ABOUT orphan: '+JSON.stringify(newRefinement.lines));
                 assert(newRefinement.lines.every(s=>s.trim().length>=3),'ABOUT excessively short line');
+                assert(newRefinement.lines.some(s=>s.includes('アコースティックユニット。')),'ABOUT acoustic phrase broken: '+JSON.stringify(newRefinement.lines));
+                assert(newRefinement.lines.some(s=>s.includes('各地の伝統音楽を奏でる')),'ABOUT traditional music phrase broken: '+JSON.stringify(newRefinement.lines));
                 assert(newRefinement.source===oldRefinement.source&&newRefinement.fit==='contain'&&newRefinement.ratioError<.012);
                 assert(newRefinement.fill>=.985,'Recent event photo frame not fitted');
                 assert(newRefinement.recentWidth<=180&&newRefinement.recentWidth>=104);
