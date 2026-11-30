@@ -1,0 +1,66 @@
+name: Paired mobile performance experiment
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/paired-mobile-performance.yml'
+      - 'scripts/audit_paired_mobile.mjs'
+      - 'index.html'
+      - 'style.css'
+      - 'style.min.css'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: paired-mobile-performance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  paired:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false lighthouse@12.8.2
+      - name: Prepare exact baseline and candidate
+        run: |
+          mkdir -p /tmp/perf-base/glendalough /tmp/perf-head/glendalough paired-audit
+          cp -a baseline/index.html baseline/style.min.css baseline/images /tmp/perf-base/glendalough/
+          cp -a index.html style.min.css images /tmp/perf-head/glendalough/
+          python3 -m http.server 8765 --directory /tmp/perf-base >/tmp/base-http.log 2>&1 &
+          python3 -m http.server 8766 --directory /tmp/perf-head >/tmp/head-http.log 2>&1 &
+          for port in 8765 8766; do
+            for n in $(seq 1 15); do curl -fsS http://127.0.0.1:$port/glendalough/ >/dev/null && break; sleep 1; done
+            curl -fsS http://127.0.0.1:$port/glendalough/ >/dev/null
+          done
+          git rev-parse HEAD > paired-audit/candidate-sha.txt
+          git -C baseline rev-parse HEAD > paired-audit/baseline-sha.txt
+          google-chrome --version > paired-audit/chrome-version.txt
+      - name: Alternate six cold mobile runs per revision
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome)"
+          # Counterbalance order across pairs. Each CLI invocation launches a fresh Chrome profile.
+          # Do not discard the first measurement or select the best scores.
+          for pair in 1 2 3 4 5 6; do
+            if ((pair % 2)); then order=(base head); else order=(head base); fi
+            for side in "${order[@]}"; do
+              port=8765; if [ "$side" = head ]; then port=8766; fi
+              echo "PAIR_START $pair $side"
+              npx --no-install lighthouse http://127.0.0.1:$port/glendalough/ --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path="paired-audit/$pair-$side.json"
+            done
+          done
+          node scripts/audit_paired_mobile.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-mobile-performance
+          path: paired-audit/

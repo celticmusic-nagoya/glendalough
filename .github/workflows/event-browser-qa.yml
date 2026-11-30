@@ -255,6 +255,7 @@ jobs:
                 const oldGallery=await galleryLayout(baseline),newGallery=await galleryLayout(page);
                 assert.deepEqual(newGallery.entries.map(x=>x.src),oldGallery.entries.map(x=>x.src).filter(src=>src!=='images/web/hero-1280.webp'),'Documentary photo source/order changed');
                 assert.equal(new Set(newGallery.entries.map(x=>x.src)).size,5);
+                assert.equal(await page.locator('img[loading="lazy"]:not([decoding="async"])').count(),0,'Lazy image lacks async decode hint');
                 assert(await page.locator('#about .about-image img').getAttribute('src')==='images/web/hero-1280.webp');
                 assert.deepEqual(newGallery.rows.map(x=>x.count),width<=600?[2,1,2]:[3,2]);
                 assert(newGallery.entries.every(x=>x.fit==='contain'&&x.transform==='none'&&x.fill>=.985),'Photo framing regression: '+JSON.stringify(newGallery.entries));
