@@ -235,6 +235,31 @@ jobs:
                 const headingResult={width,checked:afterHeadings.length,baselineClipped:beforeHeadings.filter(x=>x.clip).length,candidateClipped:afterHeadings.filter(x=>x.clip).length,chapterFontSize:chapterHeadings[0].fontSize,liveBefore:beforeHeadings.find(x=>x.section==='live').fontSize,liveAfter:chapterHeadings.find(x=>x.section==='live').fontSize};
                 require('node:fs').writeFileSync('screenshots/heading-geometry-'+width+'.json',JSON.stringify({summary:headingResult,baseline:beforeHeadings,candidate:afterHeadings},null,2));
                 console.log('HEADING_GEOMETRY '+JSON.stringify(headingResult));
+                // Quantify the visible photo area of a contain-fit gallery, not just its box dimensions.
+                const galleryLayout=async p=>p.evaluate(async()=>{
+                  const grid=document.querySelector('#gallery .gallery-grid');
+                  const container=grid.getBoundingClientRect(),gap=parseFloat(getComputedStyle(grid).columnGap);
+                  const images=[...grid.querySelectorAll('img')];
+                  await Promise.all(images.map(async i=>{i.loading='eager';await i.decode()}));
+                  const rows=[];
+                  const entries=images.map(i=>{
+                    const frame=i.parentElement.getBoundingClientRect(),r=i.getBoundingClientRect(),scale=Math.min(r.width/i.naturalWidth,r.height/i.naturalHeight);
+                    const photoArea=i.naturalWidth*i.naturalHeight*scale*scale,frameArea=frame.width*frame.height;
+                    let row=rows.find(row=>Math.abs(row.top-frame.top)<2);
+                    if(!row){row={top:frame.top,items:[]};rows.push(row)}
+                    const entry={src:i.getAttribute('src'),left:frame.left,right:frame.right,top:frame.top,bottom:frame.bottom,width:frame.width,height:frame.height,naturalWidth:i.naturalWidth,naturalHeight:i.naturalHeight,fit:getComputedStyle(i).objectFit,transform:getComputedStyle(i).transform,fill:photoArea/frameArea};
+                    row.items.push(entry);return entry;
+                  });
+                  return {width:container.width,left:container.left,right:container.right,gap,entries,rows:rows.map(r=>({count:r.items.length,left:r.items[0].left,right:r.items.at(-1).right,heightSpread:Math.max(...r.items.map(x=>x.height))-Math.min(...r.items.map(x=>x.height))}))};
+                });
+                const oldGallery=await galleryLayout(baseline),newGallery=await galleryLayout(page);
+                assert.deepEqual(newGallery.entries.map(x=>x.src),oldGallery.entries.map(x=>x.src),'Gallery source/order changed');
+                assert.deepEqual(newGallery.rows.map(x=>x.count),width<=600?[1,2,1,2]:[3,3]);
+                assert(newGallery.entries.every(x=>x.fit==='contain'&&x.transform==='none'&&x.fill>=.985),'Photo framing regression: '+JSON.stringify(newGallery.entries));
+                assert(newGallery.rows.every(r=>r.heightSpread<=1.5&&Math.abs(r.left-newGallery.left)<=1.5&&Math.abs(r.right-newGallery.right)<=1.5),'Gallery row geometry: '+JSON.stringify(newGallery.rows));
+                const layoutResult={width,rows:newGallery.rows.map(x=>x.count),baselineMeanFill:oldGallery.entries.reduce((a,x)=>a+x.fill,0)/oldGallery.entries.length,candidateMeanFill:newGallery.entries.reduce((a,x)=>a+x.fill,0)/newGallery.entries.length,candidateMinimumFill:Math.min(...newGallery.entries.map(x=>x.fill))};
+                require('node:fs').writeFileSync('screenshots/gallery-layout-'+width+'.json',JSON.stringify({summary:layoutResult,baseline:oldGallery,candidate:newGallery},null,2));
+                console.log('GALLERY_LAYOUT '+JSON.stringify(layoutResult));
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
