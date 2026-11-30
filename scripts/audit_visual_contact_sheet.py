@@ -59,26 +59,3 @@ for width in [390,1440]:
             encoded=base64.b64encode((root/(name+'.jpg')).read_bytes()).decode()
             for off in range(0,len(encoded),2048): print(f'VISUAL_SHEET {name} {off} {encoded[off:off+2048]}')
             print(f'VISUAL_LENGTH {name} {len(encoded)}')
-
-# Unused repository photo candidates: only collect review thumbnails, never publish or adopt them automatically.
-from PIL import ImageOps, ImageDraw
-candidates=[Path('images')/n for n in ['1000198320.jpg','perfomance2.png','performance2.png','performance4.jpg','wedding.jpg','hero.jpg','image.jpg']]
-tiles=[]
-for p in candidates:
-    if not p.is_file(): continue
-    with Image.open(p) as src:
-        pic=ImageOps.exif_transpose(src).convert('RGB')
-        original=pic.size
-        pic.thumbnail((340,220),Image.Resampling.LANCZOS)
-    tile=Image.new('RGB',(360,260),(30,35,30))
-    tile.paste(pic,((360-pic.width)//2,8))
-    draw=ImageDraw.Draw(tile)
-    draw.text((10,232),f'{p.name}  {original[0]}x{original[1]}',fill=(232,227,213))
-    tiles.append(tile)
-if tiles:
-    sheet=Image.new('RGB',(360*3,260*((len(tiles)+2)//3)),(30,35,30))
-    for i,t in enumerate(tiles): sheet.paste(t,((i%3)*360,(i//3)*260))
-    sheet.save(root/'photo-candidates.jpg',quality=70,optimize=True)
-    encoded=base64.b64encode((root/'photo-candidates.jpg').read_bytes()).decode()
-    for off in range(0,len(encoded),2048): print(f'PHOTO_CANDIDATES {off} {encoded[off:off+2048]}')
-    print(f'PHOTO_CANDIDATES_LENGTH {len(encoded)}')
