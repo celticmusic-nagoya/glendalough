@@ -1,0 +1,48 @@
+name: Production font candidate QA
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'scripts/audit_production_font.mjs'
+      - '.github/workflows/production-font-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: production-font-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Compare actual source and failure fallback
+        run: |
+          mkdir -p /tmp/prod-font-base/glendalough /tmp/prod-font-head/glendalough font-candidate
+          cp -a baseline/index.html baseline/style.min.css baseline/images /tmp/prod-font-base/glendalough/
+          cp -a index.html style.min.css images /tmp/prod-font-head/glendalough/
+          python3 -m http.server 8765 --directory /tmp/prod-font-base >/tmp/font-base.log 2>&1 &
+          python3 -m http.server 8766 --directory /tmp/prod-font-head >/tmp/font-head.log 2>&1 &
+          for port in 8765 8766; do
+            for n in $(seq 1 15); do curl -fsS http://127.0.0.1:$port/glendalough/ >/dev/null && break; sleep 1; done
+            curl -fsS http://127.0.0.1:$port/glendalough/ >/dev/null
+          done
+          git rev-parse HEAD > font-candidate/source-head.txt
+          git -C baseline rev-parse HEAD > font-candidate/baseline-head.txt
+          node scripts/audit_production_font.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-font-candidate-evidence
+          path: font-candidate/
