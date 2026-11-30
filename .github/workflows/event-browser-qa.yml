@@ -208,6 +208,33 @@ jobs:
                 assert.equal(await page.locator('#music .music-art-label').count(),6,'Illustration disclosure retained');
                 assert.equal(await page.locator('#music .music-card-content h4').count(),6,'All music genres retained');
                 assert(!await page.locator('body').innerText().then(s=>/ケルトの風を届ける|音楽の旅へ|MUSIC ・ MIST ・ MEMORY|Music that whispers|FOLLOW THE JOURNEY/.test(s)),'Retired promotional copy');
+                // Check rendered text geometry, not just the document's scroll width.
+                // overflow:hidden on the section can hide a clipped heading.
+                const headingGeometry=async p=>p.evaluate(()=>{
+                  const list=[...document.querySelectorAll('main>section h1,main>section h2,#live .live-block-heading h3')];
+                  return list.map(h=>{
+                    const box=h.getBoundingClientRect(), section=h.closest('section'), clip=section.getBoundingClientRect();
+                    const walker=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);
+                    const fragments=[];let n;
+                    while(n=walker.nextNode()){
+                      if(!n.textContent.trim())continue;
+                      const range=document.createRange();range.selectNodeContents(n);
+                      for(const r of range.getClientRects())if(r.width&&r.height)fragments.push({left:r.left,right:r.right,top:r.top,bottom:r.bottom});
+                    }
+                    const style=getComputedStyle(h);
+                    return {section:section.id,text:h.textContent.trim(),font:style.fontFamily,fontSize:parseFloat(style.fontSize),lineHeight:parseFloat(style.lineHeight),lines:new Set(fragments.map(r=>Math.round(r.top))).size,boxWidth:box.width,clip:fragments.some(r=>r.left<Math.max(0,box.left,clip.left)-2||r.right>Math.min(innerWidth,box.right,clip.right)+2)};
+                  });
+                });
+                const beforeHeadings=await headingGeometry(baseline),afterHeadings=await headingGeometry(page);
+                assert.equal(afterHeadings.length,12);
+                assert.deepEqual(afterHeadings.map(x=>x.text),beforeHeadings.map(x=>x.text),'Editorial copy changed');
+                assert(afterHeadings.every(x=>!x.clip&&x.lines>=1&&x.lines<=3),'Heading clipping or excessive wrapping: '+JSON.stringify(afterHeadings.filter(x=>x.clip||x.lines<1||x.lines>3)));
+                const chapterHeadings=afterHeadings.filter(x=>['about','live','works','gallery'].includes(x.section)&&!['UPCOMING EVENTS','RECENT EVENT','PAST PERFORMANCES'].includes(x.text));
+                assert.equal(chapterHeadings.length,4);
+                assert(chapterHeadings.every(x=>x.font.includes('Cinzel')&&x.fontSize===chapterHeadings[0].fontSize),'Chapter heading hierarchy differs');
+                const headingResult={width,checked:afterHeadings.length,baselineClipped:beforeHeadings.filter(x=>x.clip).length,candidateClipped:afterHeadings.filter(x=>x.clip).length,chapterFontSize:chapterHeadings[0].fontSize,liveBefore:beforeHeadings.find(x=>x.section==='live').fontSize,liveAfter:chapterHeadings.find(x=>x.section==='live').fontSize};
+                require('node:fs').writeFileSync('screenshots/heading-geometry-'+width+'.json',JSON.stringify({summary:headingResult,baseline:beforeHeadings,candidate:afterHeadings},null,2));
+                console.log('HEADING_GEOMETRY '+JSON.stringify(headingResult));
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
