@@ -463,7 +463,7 @@ jobs:
                   const gallery=[...document.querySelectorAll('#gallery img')].map(e=>e.getAttribute('src'));
                   const image=document.querySelector('#performance .performance-photo img'); await image.decode();
                   const bg=image.currentSrc;
-                  const ownerAllowed=["images/editorial/night-city-live.webp","images/editorial/indoor-live-089s.webp","images/editorial/street-performance.webp","images/editorial/gallery-street-ensemble.webp","images/editorial/gallery-festival-ensemble.webp","images/editorial/gallery-festival-strings.webp","images/editorial/gallery-festival-accordion-guitar.webp","images/editorial/gallery-street-audience.webp"];
+                  const ownerAllowed=["images/editorial/night-city-live.webp","images/editorial/street-performance.webp","images/editorial/indoor-live-089s.webp","images/editorial/gallery-street-ensemble.webp","images/editorial/gallery-festival-ensemble.webp","images/editorial/gallery-festival-strings.webp","images/editorial/gallery-festival-accordion-guitar.webp","images/editorial/gallery-street-audience.webp"];
                   return {galleryMatch:JSON.stringify(gallery)===JSON.stringify(ownerAllowed),background:bg,backgroundWidth:image.naturalWidth,genreLabels:[...document.querySelectorAll('.music-art-label')].map(e=>({text:e.textContent,visible:e.getBoundingClientRect().height>0}))};
                 });
                 assert(documentary.galleryMatch,'Unexpected gallery source');
