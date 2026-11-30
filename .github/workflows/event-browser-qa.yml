@@ -301,6 +301,31 @@ jobs:
                 assert(bookingContrast.every(x=>x.ratio>=4.5),'Booking contrast: '+JSON.stringify(bookingContrast.filter(x=>x.ratio<4.5)));
                 require('node:fs').writeFileSync('screenshots/booking-contrast-'+width+'.json',JSON.stringify(bookingContrast,null,2));
                 console.log('BOOKING_CONTRAST '+JSON.stringify({width,checked:bookingContrast.length,min:Math.min(...bookingContrast.map(x=>x.ratio))}));
+                // Compare real line fragments and the compact recent-event photo frame.
+                const refinement=async p=>p.evaluate(async()=>{
+                  const lead=document.querySelector('#about .about-text .lead'),rect=lead.getBoundingClientRect(),walker=document.createTreeWalker(lead,NodeFilter.SHOW_TEXT),lines=new Map();let node;
+                  while(node=walker.nextNode()){
+                    for(let i=0;i<node.length;i++){
+                      const range=document.createRange();range.setStart(node,i);range.setEnd(node,i+1);
+                      const r=range.getBoundingClientRect();if(r.width===0)continue;
+                      const key=Math.round(r.top);lines.set(key,(lines.get(key)||'')+node.data[i]);
+                      if(r.left<rect.left-2||r.right>rect.right+2)throw Error('ABOUT lead overflow');
+                    }
+                  }
+                  const image=document.querySelector('#live .live-recent .live-event-image img');image.loading='eager';await image.decode();
+                  const frame=image.parentElement.getBoundingClientRect(),box=image.getBoundingClientRect();
+                  const css=getComputedStyle(image);
+                  return {lines:[...lines.values()],recentWidth:box.width,recentHeight:box.height,frameHeight:frame.height,fill:box.height/frame.height,ratioError:Math.abs(box.width/box.height-image.naturalWidth/image.naturalHeight),fit:css.objectFit,source:image.getAttribute('src')};
+                });
+                const oldRefinement=await refinement(baseline),newRefinement=await refinement(page);
+                assert(newRefinement.lines.at(-1).replace(/[。、\s]/g,'').length>=3,'ABOUT orphan: '+JSON.stringify(newRefinement.lines));
+                assert(newRefinement.lines.every(s=>s.trim().length>=3),'ABOUT excessively short line');
+                assert(newRefinement.source===oldRefinement.source&&newRefinement.fit==='contain'&&newRefinement.ratioError<.012);
+                assert(newRefinement.fill>=.985,'Recent event photo frame not fitted');
+                assert(newRefinement.recentWidth<=180&&newRefinement.recentWidth>=104);
+                if(width<=600)assert(newRefinement.recentWidth>=oldRefinement.recentWidth+14);
+                console.log('EDITORIAL_REFINEMENT '+JSON.stringify({width,baseline:oldRefinement,candidate:newRefinement}));
+                require('node:fs').writeFileSync('screenshots/editorial-refinement-'+width+'.json',JSON.stringify({baseline:oldRefinement,candidate:newRefinement},null,2));
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
