@@ -151,7 +151,7 @@ jobs:
                   if(!/^#[0-9a-f]{6}$/i.test(hex))throw Error('Unexpected LIVE background palette');
                   const background=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
                   const lum=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
-                  const selectors=['.section-number','.section-label','.live-event-date','.live-event-meta span','.past-event>p','.live-closing','.live-intro p:last-child','.live-event-address','.past-event>span','.live-event-meta p','.live-detail-links a','.past-film-link'];
+                  const selectors=['.section-number','.section-label','.live-event-date','.live-event-meta span','.past-event>p','.live-intro p:last-child','.live-event-address','.past-event>span','.live-event-meta p','.live-detail-links a','.past-film-link'];
                   const rows=selectors.flatMap(selector=>[...section.querySelectorAll(selector)].map(e=>{
                     const s=getComputedStyle(e);
                     const m=s.color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
@@ -178,7 +178,7 @@ jobs:
                 const editorialPalette=async p=>p.evaluate(()=>{
                   const groups=[
                     ['#music .music-card-number,#music .music-art-label,#music .film-preview-label',true,11],
-                    ['#music .music-section-number,#music .music-section-label,#music .music-category-label,#music .music-card-type,#music .music-closing p,#works .section-number,#works .section-label,#works .work-info>span',false,0],
+                    ['#music .music-section-number,#music .music-section-label,#music .music-category-label,#music .music-card-type,#works .section-number,#works .section-label,#works .work-info>span',false,0],
                     ['#music .music-intro,#music .music-category-description,#music .music-video-heading>p:last-child,#music .music-video-description>p,#music .music-card-content>p:not(.music-card-type),#works .work-info>p',false,0],
                     ['#music .film-source-link,#music .music-youtube-link',false,12]
                   ];
@@ -203,6 +203,11 @@ jobs:
                 const editorialResult={width,checked:newEditorial.length,labels:newEditorial.filter(x=>x.badge).length,baselineBelow45:oldEditorial.filter(x=>x.ratio<4.5).length,candidateBelow45:newEditorial.filter(x=>x.ratio<4.5).length,baselineMinimum:Math.min(...oldEditorial.map(x=>x.ratio)),candidateMinimum:Math.min(...newEditorial.map(x=>x.ratio)),candidateBadgeMinimum:Math.min(...newEditorial.filter(x=>x.badge).map(x=>x.ratio))};
                 require('node:fs').writeFileSync('screenshots/editorial-contrast-'+width+'.json',JSON.stringify({summary:editorialResult,baseline:oldEditorial,candidate:newEditorial},null,2));
                 console.log('EDITORIAL_CONTRAST '+JSON.stringify(editorialResult));
+                assert.equal(await page.locator('.music-closing,.live-closing').count(),0,'Retired duplicate slogans');
+                assert.equal(await page.locator('#about figcaption,#performance figcaption,#gallery figcaption').count(),0,'Retired non-informational photo captions');
+                assert.equal(await page.locator('#music .music-art-label').count(),6,'Illustration disclosure retained');
+                assert.equal(await page.locator('#music .music-card-content h4').count(),6,'All music genres retained');
+                assert(!await page.locator('body').innerText().then(s=>/ケルトの風を届ける|音楽の旅へ|MUSIC ・ MIST ・ MEMORY|Music that whispers|FOLLOW THE JOURNEY/.test(s)),'Retired promotional copy');
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
@@ -268,7 +273,7 @@ jobs:
                 });
                 assert(documentary.galleryMatch,'Unexpected gallery source');
                 assert(/\/images\/web\/ensemble-stone-(640|1280|1920)\.webp$/.test(documentary.background)&&documentary.backgroundWidth>0,'Performance documentary photo unavailable');
-                assert(documentary.genreLabels.every(x=>x.visible&&x.text==='音楽イメージ'));
+                assert(documentary.genreLabels.every(x=>x.visible&&x.text==='イメージ画像'));
                 require('node:fs').writeFileSync('screenshots/documentary-'+width+'.json',JSON.stringify(documentary,null,2));
                 const films=await page.evaluate(async()=>{
                   const stages=[...document.querySelectorAll('.film-stage')];
