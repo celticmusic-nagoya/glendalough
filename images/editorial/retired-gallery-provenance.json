@@ -1,0 +1,29 @@
+[
+  {
+    "path": "images/editorial/gallery-instrument-detail.webp",
+    "sha256": "b75e6b31bacf11e6434973d725ab42705f8cc63abe859304bc405a0196833a66",
+    "source_type": "owner_supplied_video_frame",
+    "source_filename": "VID20260910183229.mp4",
+    "source_video_sha256": "f43c562f68b7fc51c9166eb8fed9a68702ee8eee43edf688c9088a65e053e0f6",
+    "nominal_second": 25.3,
+    "crop_resized_frame": [
+      0,
+      400,
+      1080,
+      1100
+    ],
+    "grade": {
+      "gamma": 0.85,
+      "contrast": 1.035,
+      "saturation": 0.95,
+      "unsharp_radius": 0.8,
+      "unsharp_percent": 35,
+      "unsharp_threshold": 5
+    },
+    "dimensions": [
+      1080,
+      700
+    ],
+    "location_verified": false
+  }
+]

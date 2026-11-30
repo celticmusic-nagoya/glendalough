@@ -79,8 +79,10 @@ jobs:
           gallery=Gallery()
           gallery.feed(Path('index.html').read_text())
           records=json.loads(Path('images/editorial/provenance.json').read_text())
-          assert len(records)==5
-          assert len({x['path'] for x in records})==5
+          assert len(records)==8
+          assert len({x['path'] for x in records})==8
+          assert gallery.images==[r['path'] for r in records]
+          assert all(r['path']!='images/editorial/gallery-instrument-detail.webp' for r in records)
           for r in records:
               p=Path(r['path'])
               assert p.parent==Path('images/editorial')
@@ -88,17 +90,23 @@ jobs:
               assert r['path'] in gallery.images,p
               if r['source_type']=='official_video_thumbnail_not_direct_frame':
                   assert r['source_url'] in gallery.links,p
+              elif r['source_type']=='owner_supplied_photo':
+                  assert len(r['source_photo_sha256'])==64 and r['exif_orientation_normalized'] is True,p
+                  assert r['location_verified'] is False,p
               else:
                   assert r['source_type']=='owner_supplied_video_frame',p
                   assert len(r['source_video_sha256'])==64 and r['nominal_second']>=0,p
                   assert r['location_verified'] is False,p
+          retired=json.loads(Path('images/editorial/retired-gallery-provenance.json').read_text())
+          for r in retired:
+              assert hashlib.sha256(Path(r['path']).read_bytes()).hexdigest()==r['sha256'] and r['path'] not in gallery.images
           archived=json.loads(Path('images/editorial/thumbnail-provenance-archive.json').read_text())
           assert len(archived)==3
           html=Path('index.html').read_text()
           for r in archived:
               assert hashlib.sha256(Path(r['path']).read_bytes()).hexdigest()==r['sha256']
               assert r['path'] in html and r['source_url'] in html
-          print('Editorial source and image SHA verification PASS: 5/5')
+          print('Editorial source and image SHA verification PASS: 8/8')
           PY
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
@@ -253,11 +261,11 @@ jobs:
                   return {width:container.width,left:container.left,right:container.right,gap,entries,rows:rows.map(r=>({count:r.items.length,left:r.items[0].left,right:r.items.at(-1).right,heightSpread:Math.max(...r.items.map(x=>x.height))-Math.min(...r.items.map(x=>x.height))}))};
                 });
                 const oldGallery=await galleryLayout(baseline),newGallery=await galleryLayout(page);
-                assert.deepEqual(newGallery.entries.map(x=>x.src),oldGallery.entries.map(x=>x.src).filter(src=>src!=='images/web/hero-1280.webp'),'Documentary photo source/order changed');
-                assert.equal(new Set(newGallery.entries.map(x=>x.src)).size,5);
+                assert.deepEqual(newGallery.entries.slice(0,4).map(x=>x.src),oldGallery.entries.slice(0,4).map(x=>x.src),'Existing performance photo order changed');
+                assert.equal(new Set(newGallery.entries.map(x=>x.src)).size,8);
                 assert.equal(await page.locator('img[loading="lazy"]:not([decoding="async"])').count(),0,'Lazy image lacks async decode hint');
                 assert(await page.locator('#about .about-image img').getAttribute('src')==='images/web/hero-1280.webp');
-                assert.deepEqual(newGallery.rows.map(x=>x.count),width<=600?[2,1,2]:[3,2]);
+                assert.deepEqual(newGallery.rows.map(x=>x.count),width<=600?[2,1,2,2,1]:[3,3,2]);
                 assert(newGallery.entries.every(x=>x.fit==='contain'&&x.transform==='none'&&x.fill>=.985),'Photo framing regression: '+JSON.stringify(newGallery.entries));
                 assert(newGallery.rows.every(r=>r.heightSpread<=1.5&&Math.abs(r.left-newGallery.left)<=1.5&&Math.abs(r.right-newGallery.right)<=1.5),'Gallery row geometry: '+JSON.stringify(newGallery.rows));
                 const layoutResult={width,rows:newGallery.rows.map(x=>x.count),baselineMeanFill:oldGallery.entries.reduce((a,x)=>a+x.fill,0)/oldGallery.entries.length,candidateMeanFill:newGallery.entries.reduce((a,x)=>a+x.fill,0)/newGallery.entries.length,candidateMinimumFill:Math.min(...newGallery.entries.map(x=>x.fill))};
@@ -323,6 +331,8 @@ jobs:
                 const oldRefinement=await refinement(baseline),newRefinement=await refinement(page);
                 assert(newRefinement.lines.at(-1).replace(/[。、\s]/g,'').length>=3,'ABOUT orphan: '+JSON.stringify(newRefinement.lines));
                 assert(newRefinement.lines.every(s=>s.trim().length>=3),'ABOUT excessively short line');
+                assert.equal(await page.locator('#music .music-intro br,#music .music-category-description br,#performance .performance-lead br').count(),0,'Forced Japanese prose line break');
+                assert(await page.locator('#music .music-intro,#music .music-category-description,#performance .performance-lead').evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)),'Japanese prose overflow');
                 assert(newRefinement.lines.some(s=>s.includes('アコースティックユニット。')),'ABOUT acoustic phrase broken: '+JSON.stringify(newRefinement.lines));
                 assert(newRefinement.lines.some(s=>s.includes('各地の伝統音楽を奏でる')),'ABOUT traditional music phrase broken: '+JSON.stringify(newRefinement.lines));
                 assert(newRefinement.source===oldRefinement.source&&newRefinement.fit==='contain'&&newRefinement.ratioError<.012);
@@ -372,7 +382,7 @@ jobs:
                 if(width<=600){
                   assert(newMusic.height<=oldMusic.height+1,'Mobile music height regressed');
                   assert(newMusic.films.every(x=>x.sideBySide&&x.stageWidth>=120),'Mobile film index geometry');
-                }else assert(Math.abs(newMusic.height-oldMusic.height)<=1,'Desktop music layout changed');
+                }else assert(newMusic.height<=oldMusic.height+96,'Desktop music height increased beyond prose reflow allowance');
                 console.log('MUSIC_RHYTHM '+JSON.stringify({width,before:oldMusic.height,after:newMusic.height,artCards:newMusic.cards.length,films:newMusic.films}));
                 require('node:fs').writeFileSync('screenshots/music-rhythm-'+width+'.json',JSON.stringify({baseline:oldMusic,candidate:newMusic},null,2));
                 // Check footer targets and readable opaque foreground/background contrast.
@@ -400,7 +410,7 @@ jobs:
                 assert.equal(optimized.length,8);
                 assert(optimized.every(i=>i.width>0 && i.src.endsWith('.webp')));
                 const gallery=await page.evaluate(async()=>{const imgs=[...document.querySelectorAll('#gallery img')];return Promise.all(imgs.map(async i=>{i.loading='eager';try{await i.decode()}catch{}return {src:i.getAttribute('src'),width:i.naturalWidth}}))});
-                assert.equal(gallery.length,5); require('node:fs').writeFileSync('screenshots/gallery-decode-'+width+'.json',JSON.stringify(gallery,null,2)); assert(gallery.every(i=>i.width>0),JSON.stringify(gallery));
+                assert.equal(gallery.length,8); require('node:fs').writeFileSync('screenshots/gallery-decode-'+width+'.json',JSON.stringify(gallery,null,2)); assert(gallery.every(i=>i.width>0),JSON.stringify(gallery));
                 await page.evaluate(async()=>{for(const i of document.images)i.loading='eager';await Promise.allSettled([...document.images].map(i=>i.decode()));});
                 const composition=await page.evaluate(()=>{
                   const images=[...document.querySelectorAll('#about .about-image img,#music .music-card-image img,#performance .performance-photo img')];
@@ -453,7 +463,7 @@ jobs:
                   const gallery=[...document.querySelectorAll('#gallery img')].map(e=>e.getAttribute('src'));
                   const image=document.querySelector('#performance .performance-photo img'); await image.decode();
                   const bg=image.currentSrc;
-                  const ownerAllowed=['images/editorial/night-city-live.webp','images/editorial/street-performance.webp','images/editorial/indoor-live-089s.webp','images/editorial/gallery-street-ensemble.webp','images/editorial/gallery-instrument-detail.webp'];
+                  const ownerAllowed=["images/editorial/night-city-live.webp","images/editorial/street-performance.webp","images/editorial/indoor-live-089s.webp","images/editorial/gallery-street-ensemble.webp","images/editorial/gallery-festival-ensemble.webp","images/editorial/gallery-festival-strings.webp","images/editorial/gallery-festival-accordion-guitar.webp","images/editorial/gallery-street-audience.webp"];
                   return {galleryMatch:JSON.stringify(gallery)===JSON.stringify(ownerAllowed),background:bg,backgroundWidth:image.naturalWidth,genreLabels:[...document.querySelectorAll('.music-art-label')].map(e=>({text:e.textContent,visible:e.getBoundingClientRect().height>0}))};
                 });
                 assert(documentary.galleryMatch,'Unexpected gallery source');
@@ -554,7 +564,8 @@ jobs:
                   const fields=[...form.querySelectorAll('input,select,textarea')].map(e=>({name:e.name,required:e.required,label:!!e.labels?.length,height:e.getBoundingClientRect().height,fit:e.scrollWidth<=e.clientWidth+2||e.tagName==='SELECT'}));
                   return {height:document.documentElement.scrollHeight,sections:[...document.querySelectorAll('main>section[id]')].map(s=>({id:s.id,height:s.offsetHeight})),columns:getComputedStyle(form).gridTemplateColumns,fields,action:form.action,valid:form.checkValidity()};
                 });
-                assert(rhythm.height<=Math.ceil(baseRhythm.height*1.02),'Page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height}));
+                const galleryDelta=Math.max(0,rhythm.sections.find(x=>x.id==='gallery').height-baseRhythm.sections.find(x=>x.id==='gallery').height);
+                assert(rhythm.height-galleryDelta<=Math.ceil(baseRhythm.height*1.02),'Non-gallery page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height,galleryDelta}));
                 assert.equal(rhythm.action,'https://formspree.io/f/xkjwpwlo');
                 assert.deepEqual(rhythm.fields.map(f=>f.name),['name','email','organization','event','date','venue','event-type','formation','budget','message']);
                 assert.deepEqual(rhythm.fields.filter(f=>f.required).map(f=>f.name),['name','email','event-type','message']);
