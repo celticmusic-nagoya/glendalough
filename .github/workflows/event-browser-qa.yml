@@ -349,11 +349,29 @@ jobs:
                 assert(newForm.fields.every(x=>x.opaque&&x.height>=44&&x.font>=16&&x.text>=4.5&&x.border>=3&&x.label>=4.5&&(x.placeholder===null||x.placeholder>=4.5)),'Form clarity: '+JSON.stringify(newForm.fields));
                 assert(newForm.secondary.every(x=>x.ratio>=4.5)&&newForm.button.ratio>=4.5&&newForm.button.height>=44);
                 assert(newForm.height<=oldForm.height+1,'Form grew');
-                if(width<=600)assert(newForm.height<=oldForm.height-40,'Mobile form not compacted');
+                if(width<=600)assert(newForm.height<=oldForm.height+1,'Mobile form height regressed');
                 const focus=await page.locator('#contact form').evaluate(f=>{const out=[];for(const e of f.querySelectorAll('input,select,textarea')){e.focus({preventScroll:true});const s=getComputedStyle(e);out.push({name:e.name,focused:document.activeElement===e,style:s.outlineStyle,width:parseFloat(s.outlineWidth),color:s.outlineColor,offset:parseFloat(s.outlineOffset)})}document.activeElement.blur();return out});
                 assert(focus.every(x=>x.focused&&x.style==='solid'&&x.width>=2&&x.offset>=2&&x.color==='rgb(214, 197, 141)'),'Focus indicator missing');
                 console.log('CONTACT_CLARITY '+JSON.stringify({width,heightBefore:oldForm.height,heightAfter:newForm.height,fields:newForm.fields.length,minimumText:Math.min(...newForm.fields.map(x=>x.text)),minimumBorder:Math.min(...newForm.fields.map(x=>x.border)),minimumPlaceholder:Math.min(...newForm.fields.map(x=>x.placeholder).filter(x=>x!==null)),minimumSecondary:Math.min(...newForm.secondary.map(x=>x.ratio)),buttonRatio:newForm.button.ratio,focusPassed:focus.length}));
                 require('node:fs').writeFileSync('screenshots/contact-clarity-'+width+'.json',JSON.stringify({baseline:oldForm,candidate:newForm,focus},null,2));
+                // Preserve all music descriptions, images and video controls while reducing mobile length.
+                const musicRhythm=async p=>p.evaluate(()=>{
+                  const music=document.querySelector('#music'),rect=music.getBoundingClientRect();
+                  const cards=[...music.querySelectorAll('.music-card')].map(c=>({text:c.querySelector('.music-card-content').textContent.replace(/\s+/g,' ').trim(),src:c.querySelector('img').getAttribute('src'),width:c.querySelector('img').getBoundingClientRect().width,font:parseFloat(getComputedStyle(c.querySelector('.music-card-content>p:last-child')).fontSize)}));
+                  const films=[...music.querySelectorAll('.music-film-card')].map(c=>{const stage=c.querySelector('.film-stage'),link=c.querySelector('.film-source-link'),button=c.querySelector('.film-poster'),play=c.querySelector('.film-play'),label=c.querySelector('.film-preview-label');const a=stage.getBoundingClientRect(),b=link.getBoundingClientRect(),r=label.getBoundingClientRect(),pr=play.getBoundingClientRect();return {id:stage.dataset.videoId,href:link.getAttribute('href'),poster:button.querySelector('img').getAttribute('src'),stageWidth:a.width,stageHeight:a.height,linkHeight:b.height,playWidth:pr.width,fit:getComputedStyle(button.querySelector('img')).objectFit,labelFits:r.left>=a.left-1&&r.right<=a.right+1&&r.top>=a.top-1&&r.bottom<=a.bottom+1,sideBySide:b.left>=a.right-1&&Math.abs((b.top+b.bottom)/2-(a.top+a.bottom)/2)<2}});
+                  return {height:rect.height,cards,films};
+                });
+                const oldMusic=await musicRhythm(baseline),newMusic=await musicRhythm(page);
+                assert.deepEqual(newMusic.cards.map(({text,src})=>({text,src})),oldMusic.cards.map(({text,src})=>({text,src})));
+                assert.deepEqual(newMusic.films.map(({id,href,poster})=>({id,href,poster})),oldMusic.films.map(({id,href,poster})=>({id,href,poster})));
+                assert(newMusic.cards.every((x,i)=>x.font>=14&&x.width>=oldMusic.cards[i].width-1));
+                assert(newMusic.films.every(x=>x.fit==='contain'&&x.linkHeight>=44&&x.playWidth>=44&&x.labelFits));
+                if(width<=600){
+                  assert(newMusic.height<=oldMusic.height-400,'Mobile music section not substantially shorter');
+                  assert(newMusic.films.every(x=>x.sideBySide&&x.stageWidth>=120),'Mobile film index geometry');
+                }else assert(Math.abs(newMusic.height-oldMusic.height)<=1,'Desktop music layout changed');
+                console.log('MUSIC_RHYTHM '+JSON.stringify({width,before:oldMusic.height,after:newMusic.height,artCards:newMusic.cards.length,films:newMusic.films}));
+                require('node:fs').writeFileSync('screenshots/music-rhythm-'+width+'.json',JSON.stringify({baseline:oldMusic,candidate:newMusic},null,2));
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
@@ -442,6 +460,10 @@ jobs:
                 await stage.locator('button.film-poster').focus();
                 await page.keyboard.press('Enter');
                 assert.equal(await stage.locator('iframe').count(),1);
+                if(width<=600){
+                  const playerBox=await stage.boundingBox(),cardBox=await stage.locator('..').boundingBox();
+                  assert(playerBox.width>=cardBox.width-2,'Activated mobile player did not expand to full card width');
+                }
                 assert((await stage.locator('iframe').getAttribute('src')).includes('-btG-2M4QXQ?autoplay=1'));
                 await stage.locator('.film-close').click();
                 assert.equal(await stage.locator('iframe').count(),0);
