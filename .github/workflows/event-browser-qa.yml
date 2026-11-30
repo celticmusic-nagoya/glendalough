@@ -172,7 +172,8 @@ jobs:
                 const oldLive=await livePalette(baseline);
                 const newLive=await livePalette(page);
                 assert.equal(newLive.background,'#e9e3d4');
-                assert(newLive.gradient.includes('rgb(233, 227, 212)')&&newLive.gradient.includes('rgb(241, 237, 226)'),'LIVE gradient changed');
+                assert.equal(newLive.gradient,'none','LIVE reading surface must be opaque');
+                assert.equal(await page.locator('#live').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(237, 231, 217)');
                 assert.equal(newLive.rows.length,oldLive.rows.length);
                 assert(newLive.rows.length>=20);
                 assert(newLive.rows.every(x=>x.ratio>=4.5),'LIVE palette contrast below 4.5:1: '+JSON.stringify(newLive.rows.filter(x=>x.ratio<4.5)));
@@ -211,6 +212,43 @@ jobs:
                 const editorialResult={width,checked:newEditorial.length,labels:newEditorial.filter(x=>x.badge).length,baselineBelow45:oldEditorial.filter(x=>x.ratio<4.5).length,candidateBelow45:newEditorial.filter(x=>x.ratio<4.5).length,baselineMinimum:Math.min(...oldEditorial.map(x=>x.ratio)),candidateMinimum:Math.min(...newEditorial.map(x=>x.ratio)),candidateBadgeMinimum:Math.min(...newEditorial.filter(x=>x.badge).map(x=>x.ratio))};
                 require('node:fs').writeFileSync('screenshots/editorial-contrast-'+width+'.json',JSON.stringify({summary:editorialResult,baseline:oldEditorial,candidate:newEditorial},null,2));
                 console.log('EDITORIAL_CONTRAST '+JSON.stringify(editorialResult));
+                // Verify actual composited CSS text contrast on the three reading chapters.
+                // Photo overlays, hero and native form controls are outside this scoped proof.
+                const readingContrast=await page.evaluate(()=>{
+                  const rgba=s=>{const m=s.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/);if(!m)throw Error('Unsupported color '+s);return [...m.slice(1,4).map(Number),m[4]===undefined?1:Number(m[4])]};
+                  const mix=(front,back)=>front.slice(0,3).map((v,i)=>v*front[3]+back[i]*(1-front[3]));
+                  const lum=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+                  const entries=[];
+                  for(const section of document.querySelectorAll('#about,#music,#live')){
+                    const surface=getComputedStyle(section);
+                    if(surface.backgroundImage!=='none'||rgba(surface.backgroundColor)[3]!==1)throw Error('Nonopaque chapter '+section.id);
+                    for(const el of section.querySelectorAll('h2,h3,h4,p,a,span,strong')){
+                      const direct=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join(' ').trim();
+                      if(!direct||el.closest('.music-card-image,.film-stage,.live-event-image,.about-image')||!el.getClientRects().length)continue;
+                      const style=getComputedStyle(el);
+                      if(style.visibility!=='visible')continue;
+                      const layers=[];let bg=null;
+                      for(let a=el;a;a=a.parentElement){
+                        const s=getComputedStyle(a);
+                        if(s.backgroundImage!=='none')throw Error('Unresolved background '+section.id+' '+direct);
+                        const v=rgba(s.backgroundColor);
+                        if(v[3]===1){bg=v.slice(0,3);break}
+                        if(v[3]>0)layers.unshift(v);
+                        if(a===section)break;
+                      }
+                      if(!bg)throw Error('Unresolved text surface '+section.id+' '+direct);
+                      for(const v of layers)bg=mix(v,bg);
+                      const fg=mix(rgba(style.color),bg),a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+                      entries.push({section:section.id,text:direct.slice(0,80),ratio,foreground:style.color,background:bg});
+                    }
+                  }
+                  return entries;
+                });
+                assert(readingContrast.length>=65,'Insufficient reading text coverage');
+                assert(readingContrast.every(x=>x.ratio>=4.5),'Reading contrast below 4.5:1: '+JSON.stringify(readingContrast.filter(x=>x.ratio<4.5)));
+                console.log('READING_SURFACE_CONTRAST '+JSON.stringify({width,checked:readingContrast.length,minimum:Math.min(...readingContrast.map(x=>x.ratio))}));
+                require('node:fs').writeFileSync('screenshots/reading-contrast-'+width+'.json',JSON.stringify(readingContrast,null,2));
+
                 assert.equal(await page.locator('.music-closing,.live-closing').count(),0,'Retired duplicate slogans');
                 assert.equal(await page.locator('#about figcaption,#performance figcaption,#gallery figcaption').count(),0,'Retired non-informational photo captions');
                 assert.equal(await page.locator('#music .music-art-label').count(),6,'Illustration disclosure retained');

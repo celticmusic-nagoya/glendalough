@@ -3845,3 +3845,13 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
  #performance .performance-container{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,64px)}
  #social .sns-intro>p:not(.section-label){max-width:34em}
 }
+
+/* Opaque editorial reading surfaces, using the midpoint of the established chapter palettes. */
+#about.about-section{background:#141c15}
+#music.music-section{background:#101710}
+#music.music-section::before,#music.music-section::after{background:none}
+#live.live-section{background:#ede7d9}
+#live .live-event{background:#f7f4ec}
+#live .past-event{background:#f2ede1}
+#live .past-event:hover{background:#f7f4ec}
+.header.scrolled{background:#0c120d;backdrop-filter:none}
