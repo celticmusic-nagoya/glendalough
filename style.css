@@ -3754,3 +3754,27 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 
 /* Keep each editorial phrase intact while allowing natural breaks between phrases. */
 #about .about-text .lead>span{display:inline-block;max-width:100%;white-space:nowrap}
+
+/* Contact: opaque reading surfaces, clear boundaries, and compact keyboard-friendly controls. */
+#contact.contact-section{background:#101510}
+#contact .contact-background,#contact .contact-overlay{display:none}
+#contact .contact-lead{color:#ded9cb}
+#contact .contact-form{background:#141d16;border-color:#727c70;backdrop-filter:none;color-scheme:dark;gap:18px 24px}
+#contact .form-hint{color:#ded9cb;border-bottom-color:#727c70;padding-bottom:12px}
+#contact .form-group label{color:#e8e3d5;font-size:15px;letter-spacing:.015em;margin-bottom:6px}
+#contact .form-group label span{color:#d6c58d;font-size:12px;font-weight:600}
+#contact .form-group label small{color:#bec3b8;font-size:12px}
+#contact .form-group input,#contact .form-group select,#contact .form-group textarea{background-color:#202820;border-color:#92998c;color:#f1ede2;font-size:16px;min-height:48px;padding:10px 12px;line-height:1.5}
+#contact .form-group select{padding-right:36px}
+#contact .form-group select option{background:#202820;color:#f1ede2}
+#contact .form-group input::placeholder,#contact .form-group textarea::placeholder{color:#b5baad;opacity:1}
+#contact .form-group input:focus,#contact .form-group select:focus,#contact .form-group textarea:focus{background-color:#202820;border-color:#d6c58d;outline:2px solid #d6c58d;outline-offset:2px}
+#contact .form-group textarea{min-height:136px;line-height:1.7}
+#contact .form-submit .button{background:#d6c58d;color:#20261f;border-color:#d6c58d;font-size:15px;min-height:48px;padding:12px 32px}
+#contact .form-submit .button:hover{background:#eee8d9;color:#20261f;border-color:#eee8d9}
+#contact .form-submit .button:focus-visible{outline:2px solid #d6c58d;outline-offset:4px}
+#contact .form-submit p{color:#bec3b8;font-size:13px}
+@media(max-width:600px){
+ #contact .contact-form{gap:14px;padding:20px 14px}
+ #contact .form-submit .button{width:100%;justify-content:center}
+}

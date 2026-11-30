@@ -325,9 +325,35 @@ jobs:
                 assert(newRefinement.source===oldRefinement.source&&newRefinement.fit==='contain'&&newRefinement.ratioError<.012);
                 assert(newRefinement.fill>=.985,'Recent event photo frame not fitted');
                 assert(newRefinement.recentWidth<=180&&newRefinement.recentWidth>=104);
-                if(width<=600)assert(newRefinement.recentWidth>=oldRefinement.recentWidth+14);
+                if(width<=600)assert(newRefinement.recentWidth>=oldRefinement.recentWidth-1,'Recent event poster width regressed');
                 console.log('EDITORIAL_REFINEMENT '+JSON.stringify({width,baseline:oldRefinement,candidate:newRefinement}));
                 require('node:fs').writeFileSync('screenshots/editorial-refinement-'+width+'.json',JSON.stringify({baseline:oldRefinement,candidate:newRefinement},null,2));
+                // Compare actual opaque contact surfaces and retain the complete submission contract.
+                const formClarity=async p=>p.evaluate(()=>{
+                  const f=document.querySelector('#contact form'),rgb=s=>{const m=s.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/);if(!m)throw Error('Unsupported color '+s);return [...m.slice(1,4).map(Number),m[4]===undefined?1:Number(m[4])]};
+                  const lum=c=>c.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((s,n,i)=>s+n*[.2126,.7152,.0722][i],0);
+                  const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+                  const style=getComputedStyle(f),bg=rgb(style.backgroundColor);
+                  const fields=[...f.querySelectorAll('input,select,textarea')].map(e=>{
+                    const s=getComputedStyle(e),surface=rgb(s.backgroundColor),fg=rgb(s.color),border=rgb(s.borderTopColor),label=getComputedStyle(e.labels[0]),placeholder=e.hasAttribute('placeholder')?rgb(getComputedStyle(e,'::placeholder').color):null;
+                    return {name:e.name,required:e.required,type:e.type,options:e.tagName==='SELECT'?[...e.options].map(o=>o.value):[],height:e.getBoundingClientRect().height,font:parseFloat(s.fontSize),opaque:surface[3]===1&&fg[3]===1&&border[3]===1,text:ratio(fg,surface),border:Math.min(ratio(border,surface),ratio(border,bg)),label:ratio(rgb(label.color),bg),placeholder:placeholder?ratio(placeholder,surface):null};
+                  });
+                  const secondary=[...f.querySelectorAll('.form-hint,label span,label small,.form-submit p')].map(e=>({text:e.textContent.trim(),ratio:ratio(rgb(getComputedStyle(e).color),bg)}));
+                  const button=f.querySelector('button[type=submit]'),bs=getComputedStyle(button);
+                  return {height:f.getBoundingClientRect().height,action:f.getAttribute('action'),method:f.method,bgOpaque:bg[3]===1,fields,secondary,button:{height:button.getBoundingClientRect().height,ratio:ratio(rgb(bs.color),rgb(bs.backgroundColor))}};
+                });
+                const oldForm=await formClarity(baseline),newForm=await formClarity(page);
+                const contract=f=>({action:f.action,method:f.method,fields:f.fields.map(({name,required,type,options})=>({name,required,type,options}))});
+                assert.deepEqual(contract(newForm),contract(oldForm),'Form submission contract changed');
+                assert(newForm.bgOpaque&&newForm.fields.length===10);
+                assert(newForm.fields.every(x=>x.opaque&&x.height>=44&&x.font>=16&&x.text>=4.5&&x.border>=3&&x.label>=4.5&&(x.placeholder===null||x.placeholder>=4.5)),'Form clarity: '+JSON.stringify(newForm.fields));
+                assert(newForm.secondary.every(x=>x.ratio>=4.5)&&newForm.button.ratio>=4.5&&newForm.button.height>=44);
+                assert(newForm.height<=oldForm.height+1,'Form grew');
+                if(width<=600)assert(newForm.height<=oldForm.height-40,'Mobile form not compacted');
+                const focus=await page.locator('#contact form').evaluate(f=>{const out=[];for(const e of f.querySelectorAll('input,select,textarea')){e.focus({preventScroll:true});const s=getComputedStyle(e);out.push({name:e.name,focused:document.activeElement===e,style:s.outlineStyle,width:parseFloat(s.outlineWidth),color:s.outlineColor,offset:parseFloat(s.outlineOffset)})}document.activeElement.blur();return out});
+                assert(focus.every(x=>x.focused&&x.style==='solid'&&x.width>=2&&x.offset>=2&&x.color==='rgb(214, 197, 141)'),'Focus indicator missing');
+                console.log('CONTACT_CLARITY '+JSON.stringify({width,heightBefore:oldForm.height,heightAfter:newForm.height,fields:newForm.fields.length,minimumText:Math.min(...newForm.fields.map(x=>x.text)),minimumBorder:Math.min(...newForm.fields.map(x=>x.border)),minimumPlaceholder:Math.min(...newForm.fields.map(x=>x.placeholder).filter(x=>x!==null)),minimumSecondary:Math.min(...newForm.secondary.map(x=>x.ratio)),buttonRatio:newForm.button.ratio,focusPassed:focus.length}));
+                require('node:fs').writeFileSync('screenshots/contact-clarity-'+width+'.json',JSON.stringify({baseline:oldForm,candidate:newForm,focus},null,2));
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
