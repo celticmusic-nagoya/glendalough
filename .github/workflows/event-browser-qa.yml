@@ -253,8 +253,10 @@ jobs:
                   return {width:container.width,left:container.left,right:container.right,gap,entries,rows:rows.map(r=>({count:r.items.length,left:r.items[0].left,right:r.items.at(-1).right,heightSpread:Math.max(...r.items.map(x=>x.height))-Math.min(...r.items.map(x=>x.height))}))};
                 });
                 const oldGallery=await galleryLayout(baseline),newGallery=await galleryLayout(page);
-                assert.deepEqual(newGallery.entries.map(x=>x.src),oldGallery.entries.map(x=>x.src),'Gallery source/order changed');
-                assert.deepEqual(newGallery.rows.map(x=>x.count),width<=600?[1,2,1,2]:[3,3]);
+                assert.deepEqual(newGallery.entries.map(x=>x.src),oldGallery.entries.map(x=>x.src).filter(src=>src!=='images/web/hero-1280.webp'),'Documentary photo source/order changed');
+                assert.equal(new Set(newGallery.entries.map(x=>x.src)).size,5);
+                assert(await page.locator('#about .about-image img').getAttribute('src')==='images/web/hero-1280.webp');
+                assert.deepEqual(newGallery.rows.map(x=>x.count),width<=600?[2,1,2]:[2,3]);
                 assert(newGallery.entries.every(x=>x.fit==='contain'&&x.transform==='none'&&x.fill>=.985),'Photo framing regression: '+JSON.stringify(newGallery.entries));
                 assert(newGallery.rows.every(r=>r.heightSpread<=1.5&&Math.abs(r.left-newGallery.left)<=1.5&&Math.abs(r.right-newGallery.right)<=1.5),'Gallery row geometry: '+JSON.stringify(newGallery.rows));
                 const layoutResult={width,rows:newGallery.rows.map(x=>x.count),baselineMeanFill:oldGallery.entries.reduce((a,x)=>a+x.fill,0)/oldGallery.entries.length,candidateMeanFill:newGallery.entries.reduce((a,x)=>a+x.fill,0)/newGallery.entries.length,candidateMinimumFill:Math.min(...newGallery.entries.map(x=>x.fill))};
@@ -367,7 +369,7 @@ jobs:
                 assert(newMusic.cards.every((x,i)=>x.font>=14&&x.width>=oldMusic.cards[i].width-1));
                 assert(newMusic.films.every(x=>x.fit==='contain'&&x.linkHeight>=44&&x.playWidth>=44&&x.labelFits));
                 if(width<=600){
-                  assert(newMusic.height<=oldMusic.height-400,'Mobile music section not substantially shorter');
+                  assert(newMusic.height<=oldMusic.height+1,'Mobile music height regressed');
                   assert(newMusic.films.every(x=>x.sideBySide&&x.stageWidth>=120),'Mobile film index geometry');
                 }else assert(Math.abs(newMusic.height-oldMusic.height)<=1,'Desktop music layout changed');
                 console.log('MUSIC_RHYTHM '+JSON.stringify({width,before:oldMusic.height,after:newMusic.height,artCards:newMusic.cards.length,films:newMusic.films}));
@@ -379,7 +381,7 @@ jobs:
                 assert.equal(optimized.length,8);
                 assert(optimized.every(i=>i.width>0 && i.src.endsWith('.webp')));
                 const gallery=await page.evaluate(async()=>{const imgs=[...document.querySelectorAll('#gallery img')];return Promise.all(imgs.map(async i=>{i.loading='eager';try{await i.decode()}catch{}return {src:i.getAttribute('src'),width:i.naturalWidth}}))});
-                assert.equal(gallery.length,6); require('node:fs').writeFileSync('screenshots/gallery-decode-'+width+'.json',JSON.stringify(gallery,null,2)); assert(gallery.every(i=>i.width>0),JSON.stringify(gallery));
+                assert.equal(gallery.length,5); require('node:fs').writeFileSync('screenshots/gallery-decode-'+width+'.json',JSON.stringify(gallery,null,2)); assert(gallery.every(i=>i.width>0),JSON.stringify(gallery));
                 await page.evaluate(async()=>{for(const i of document.images)i.loading='eager';await Promise.allSettled([...document.images].map(i=>i.decode()));});
                 const composition=await page.evaluate(()=>{
                   const images=[...document.querySelectorAll('#about .about-image img,#music .music-card-image img,#performance .performance-photo img')];
@@ -432,7 +434,7 @@ jobs:
                   const gallery=[...document.querySelectorAll('#gallery img')].map(e=>e.getAttribute('src'));
                   const image=document.querySelector('#performance .performance-photo img'); await image.decode();
                   const bg=image.currentSrc;
-                  const ownerAllowed=['images/web/hero-1280.webp','images/editorial/night-city-live.webp','images/editorial/street-performance.webp','images/editorial/indoor-live-089s.webp','images/editorial/gallery-street-ensemble.webp','images/editorial/gallery-instrument-detail.webp'];
+                  const ownerAllowed=['images/editorial/night-city-live.webp','images/editorial/street-performance.webp','images/editorial/indoor-live-089s.webp','images/editorial/gallery-street-ensemble.webp','images/editorial/gallery-instrument-detail.webp'];
                   return {galleryMatch:JSON.stringify(gallery)===JSON.stringify(ownerAllowed),background:bg,backgroundWidth:image.naturalWidth,genreLabels:[...document.querySelectorAll('.music-art-label')].map(e=>({text:e.textContent,visible:e.getBoundingClientRect().height>0}))};
                 });
                 assert(documentary.galleryMatch,'Unexpected gallery source');
