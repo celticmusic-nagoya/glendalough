@@ -21,6 +21,21 @@ try {
         const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
         const data={key,state,url:page.url(),version:result.testEngine.version,passes:result.passes.length,incomplete:result.incomplete.map(r=>({id:r.id,description:r.description,nodes:r.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),violations:result.violations.map(r=>({id:r.id,impact:r.impact,help:r.help,nodes:r.nodes.map(n=>({target:n.target,html:n.html,summary:n.failureSummary}))}))};
         summary.push({key,state,passes:data.passes,violations:data.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length})),incomplete:data.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}))});
+        if(!path){
+          const contrast=result.incomplete.find(r=>r.id==='color-contrast');
+          const sections=await page.evaluate(targets=>{
+            const grouped={};
+            for(const target of targets){
+              let el=null;
+              try{if(target.length===1&&typeof target[0]==='string')el=document.querySelector(target[0])}catch{}
+              const section=el?.closest('section[id]')?.id||'outside-sections';
+              (grouped[section]??=[]).push({target:target.join(' '),text:el?.textContent.trim().slice(0,72)||''});
+            }
+            return grouped;
+          },contrast?.nodes.map(n=>n.target)||[]);
+          console.log('AXE_INCOMPLETE_BY_SECTION '+JSON.stringify({key,state,counts:Object.fromEntries(Object.entries(sections).map(([id,n])=>[id,n.length])),booking:[...(sections.performance||[]),...(sections.works||[])]}));
+          await writeFile('audit/contrast-sections-'+key+'-'+state+'.json',JSON.stringify(sections,null,2));
+        }
         await writeFile('audit/axe-'+key+'-'+state+'.json',JSON.stringify(data,null,2));
       };
       await scan('default');
