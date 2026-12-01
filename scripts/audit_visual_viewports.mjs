@@ -8,13 +8,13 @@ const failures=[];
 try{
  // Check direct links before the eager QA walk.
  for(const width of [320,390,600]){
-  for(const id of ['music','music-video','live','gallery','contact']){
+  for(const id of ['about','music','music-video','live','performance','works','gallery','contact']){
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
    try{
     const response=await page.goto(url+'#'+id,{waitUntil:'load'});
     assert(response?.ok());
     await page.evaluate(()=>document.fonts.ready);
-    // Observe settled native fragment position, without re-scrolling.
+    // Observe the settled fragment position, without test-driven re-scrolling.
     await page.evaluate(async id=>{
       await document.querySelector('.hero-background img').decode();
       const target=document.getElementById(id);
