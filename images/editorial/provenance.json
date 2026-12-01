@@ -268,5 +268,28 @@
       "unsharp_threshold": 4
     },
     "location_verified": false
+  },
+  {
+    "path": "images/editorial/gallery-tree-session.webp",
+    "sha256": "94a24a50219c48e90e7b3daee5fff1b66768f1c25f8f2f5b442aaf102c69e6ae",
+    "source_type": "owner_supplied_video_frame",
+    "source_filename": "2026-05-03-050222767.mp4",
+    "source_video_sha256": "13a09d9fdcc148a45eaa48460d71dda71a913d9bbe697d6debe1257ae60c5779",
+    "nominal_second": 7,
+    "crop": [
+      0,
+      654,
+      1080,
+      1260
+    ],
+    "grade": {
+      "saturation": 0.97
+    },
+    "dimensions": [
+      1080,
+      606
+    ],
+    "location_verified": false,
+    "bytes": 293548
   }
 ]

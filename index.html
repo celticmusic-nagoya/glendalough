@@ -521,6 +521,7 @@
           <figure class="gallery-item reveal"><img src="images/editorial/gallery-blue-hour-session.webp" alt="青い夜景を背に4人で演奏する路上セッション" width="720" height="710" loading="lazy" decoding="async" fetchpriority="low"></figure>
           <figure class="gallery-item reveal"><img src="images/editorial/gallery-evening-session.webp" alt="街角で音を合わせるミュージシャンたち" width="720" height="800" loading="lazy" decoding="async" fetchpriority="low"></figure>
           <figure class="gallery-item reveal"><img src="images/editorial/gallery-woodland-trio.webp" alt="木漏れ日の差す緑の中で演奏する3人" width="1200" height="900" loading="lazy" decoding="async" fetchpriority="low"></figure>
+          <figure class="gallery-item reveal"><img src="images/editorial/gallery-tree-session.webp" alt="大きな木の下でフィドル、アコーディオン、弦楽器を演奏する3人" width="1080" height="606" loading="lazy" decoding="async" fetchpriority="low"></figure>
         </div>
         <div class="gallery-next"><a class="editorial-text-link" href="#music-video">演奏動画を見る <span aria-hidden="true">→</span></a></div>
       </div>
@@ -711,19 +712,28 @@
         }
       });
 
-      // ハンバーガーメニュー開閉
-      menuButton.addEventListener('click', event => {
+      // Opening the disclosure moves focus after the visible state is committed.
+      menuButton.addEventListener('click', () => {
         const open = !menuButton.classList.contains('active');
-        menuButton.classList.toggle('active', open);
-        mobileNav.classList.toggle('active', open);
-        mobileNav.inert = !open;
-        mobileNav.setAttribute('aria-hidden', String(!open));
-        menuButton.setAttribute('aria-expanded', String(open));
-        menuButton.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
-        body.classList.toggle('menu-open', open);
-        // Keyboard and assistive-technology activation enters the visible menu.
-        if (open && event.detail === 0) mobileNav.querySelector('a')?.focus({preventScroll: true});
-        if (!open) menuButton.focus({preventScroll: true});
+        if (!open) {
+          closeMenu();
+          menuButton.focus({preventScroll: true});
+          return;
+        }
+        menuButton.classList.add('active');
+        mobileNav.classList.add('active');
+        mobileNav.inert = false;
+        mobileNav.setAttribute('aria-hidden', 'false');
+        menuButton.setAttribute('aria-expanded', 'true');
+        menuButton.setAttribute('aria-label', 'メニューを閉じる');
+        body.classList.add('menu-open');
+        requestAnimationFrame(() => {
+          if (!mobileNav.classList.contains('active') || mobileNav.inert) return;
+          const first = mobileNav.querySelector('a');
+          if (!first || (document.activeElement !== menuButton && document.activeElement !== body)) return;
+          first.getBoundingClientRect();
+          first.focus({preventScroll: true});
+        });
       });
 
       // ナビゲーションリンククリックでメニュー閉じる
