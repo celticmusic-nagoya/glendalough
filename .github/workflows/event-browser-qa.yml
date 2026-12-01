@@ -572,6 +572,30 @@ jobs:
                   assert.equal(await page.locator('#menuButton').getAttribute('aria-expanded'),'false');
                   assert(await page.locator('#mobileNav').evaluate(n=>n.inert&&getComputedStyle(n).visibility==='hidden'));
                   assert(await page.locator('#menuButton').evaluate(b=>document.activeElement===b));
+                  // Native hash/history and keyboard focus must survive making the menu inert.
+                  const menuFocusResults=[];
+                  for(const id of ['about','music','live','performance','works','gallery','contact']){
+                    await page.locator('#menuButton').focus();
+                    await page.keyboard.press('Enter');
+                    assert.equal(await page.locator('#menuButton').getAttribute('aria-expanded'),'true');
+                    const first=page.locator('#mobileNav a').first();
+                    await page.keyboard.press('Tab');
+                    assert(await first.evaluate(el=>document.activeElement===el),'First menu link not keyboard reachable');
+                    const link=page.locator('#mobileNav a[href="#'+id+'"]');
+                    await link.focus();
+                    await page.keyboard.press('Enter');
+                    await page.waitForFunction(id=>location.hash==='#'+id,id);
+                    const result=await page.evaluate(id=>{
+                      const el=document.getElementById(id);
+                      const title=document.getElementById(el.getAttribute('aria-labelledby'));
+                      const menu=document.getElementById('mobileNav');
+                      return {id,focused:document.activeElement===el,tabindex:el.tabIndex,heading:title?.textContent.trim(),closed:menu.inert&&menu.getAttribute('aria-hidden')==='true'&&document.getElementById('menuButton').getAttribute('aria-expanded')==='false'};
+                    },id);
+                    assert(result.focused&&result.tabindex===-1&&result.heading&&result.closed,'Menu activation lost section focus: '+JSON.stringify(result));
+                    menuFocusResults.push(result);
+                  }
+                  console.log('MOBILE_MENU_FOCUS '+JSON.stringify({width,results:menuFocusResults}));
+
                 }
                 require('node:fs').writeFileSync('screenshots/navigation-'+width+'.json',JSON.stringify(links,null,2));
                 await page.locator('#social').screenshot({path:'screenshots/social-'+width+'.png'});
