@@ -4,8 +4,9 @@ import {mkdir,writeFile} from 'node:fs/promises';
 
 const url='http://127.0.0.1:8765/glendalough/';
 const browser=await chromium.launch();
+const failures=[];
 try{
- // Cold deep links exercise the unmeasured intrinsic placeholders before any eager QA walk.
+ // Check direct links before the eager QA walk.
  for(const width of [320,390,600]){
   for(const id of ['music','music-video','live','gallery','contact']){
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
@@ -21,7 +22,7 @@ try{
      return {id,width:innerWidth,top:rect.top,bottom:rect.bottom,headerBottom:head.bottom,scrollY,documentHeight:document.documentElement.scrollHeight,overflow:document.documentElement.scrollWidth-innerWidth};
     },id);
     console.log('COLD_DEEP_LINK '+JSON.stringify(report));
-    assert(report.overflow<=0&&report.top>=report.headerBottom-2&&report.top<450&&report.bottom>report.headerBottom,'Cold deep link displaced: '+JSON.stringify(report));
+    if(!(report.overflow<=0&&report.top>=report.headerBottom-2&&report.top<450&&report.bottom>report.headerBottom))failures.push('Cold deep link displaced: '+JSON.stringify(report));
    }finally{await page.close()}
   }
  }
@@ -85,7 +86,7 @@ try{
    const report={width,method:'Conservative text-range background sampling, device scale 1, default state, no shadows; REVIEW is not a glyph-level WCAG failure.',samples};
    await writeFile('visual-audit/hero-contrast-'+width+'.json',JSON.stringify(report,null,2));
    // Retain full review evidence even when the localized correction fails.
-   assert(samples.every(r=>r.status==='BOUND_PASS'), 'Hero text contrast bound below target: '+JSON.stringify(samples.filter(r=>r.status!=='BOUND_PASS').map(r=>({text:r.text,minimum:r.minimum,threshold:r.threshold}))));
+   if(!samples.every(r=>r.status==='BOUND_PASS'))failures.push('Hero text contrast bound below target at '+width+': '+JSON.stringify(samples.filter(r=>r.status!=='BOUND_PASS').map(r=>({text:r.text,minimum:r.minimum,threshold:r.threshold}))));
 
    console.log('HERO_CONTRAST '+JSON.stringify({width,checked:samples.length,review:samples.filter(r=>r.status==='REVIEW').map(r=>({text:r.text,minimum:r.minimum,threshold:r.threshold,below:r.below,pixels:r.pixels})),minimum:Math.min(...samples.map(r=>r.minimum))}));
   }finally{await page.close()}
@@ -132,4 +133,6 @@ try{
   console.log('VIEWPORT_CAPTURE '+JSON.stringify({width,documentHeight:geometry.height,tileCount:tiles.length,cta:hit,sections:geometry.sections.map(s=>({id:s.id,height:s.bottom-s.top}))}));
   await page.close();
  }
+ await writeFile('visual-audit/acceptance.json',JSON.stringify({failures},null,2));
+ assert.equal(failures.length,0,failures.join('\n'));
 }finally{await browser.close()}

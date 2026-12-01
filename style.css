@@ -3397,7 +3397,7 @@ object-fit:contain;
 .skip-link:focus{clip-path:none;pointer-events:auto}
 /* Apply the fixed-header offset to every navigable section. */
 main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
-@media(max-width:600px){main section[id]{scroll-margin-top:96px}}
+@media(max-width:600px){main section[id]{scroll-margin-top:108px}}
 
 /* Documentary photo: retain the three musicians and original setting. */
 .gallery-grid .gallery-item:first-child img{object-position:50% 78%;filter:saturate(.84) contrast(1.04) brightness(1.06)}
