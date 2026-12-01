@@ -3862,3 +3862,11 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 @media(max-width:600px){
  .hero-overlay::before{background:linear-gradient(180deg,transparent 17%,rgba(8,13,9,.22) 30%,rgba(8,13,9,.22) 56%,transparent 73%)}
 }
+
+/* Owner-supplied December additions: two complete session photographs and a full-width woodland closing image. */
+#gallery .gallery-grid .gallery-item:nth-child(9){--photo-ratio:720/710;width:calc((100% - var(--gallery-gap)) * 0.529801324503)}
+#gallery .gallery-grid .gallery-item:nth-child(10){--photo-ratio:720/800;width:calc((100% - var(--gallery-gap)) * 0.470198675497)}
+#gallery .gallery-grid .gallery-item:nth-child(11){--photo-ratio:1200/900;width:100%}
+@media(max-width:600px){
+ #gallery .gallery-grid .gallery-item:nth-child(9),#gallery .gallery-grid .gallery-item:nth-child(10),#gallery .gallery-grid .gallery-item:nth-child(11){width:100%}
+}
