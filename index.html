@@ -115,7 +115,7 @@
       </button>
     </div>
 
-    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" inert aria-hidden="true">
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden aria-hidden="true">
       <a href="#about">ABOUT</a>
       <a href="#music">MUSIC</a>
       <a href="#live">LIVE</a>
@@ -158,13 +158,13 @@
     </section>
 
     <!-- ABOUT SECTION -->
-    <section id="about" class="section about-section">
+    <section id="about" class="section about-section" tabindex="-1" aria-labelledby="about-title">
       <div class="container">
         <div class="section-heading reveal">
           <span class="section-number">01</span>
           <div>
             <p class="section-label">ABOUT</p>
-            <h2>WHO WE ARE</h2>
+            <h2 id="about-title">WHO WE ARE</h2>
           </div>
         </div>
         <div class="about-grid">
@@ -186,12 +186,12 @@
     </section>
 
     <!-- MUSIC SECTION -->
-    <section id="music" class="music-section">
+    <section id="music" class="music-section" tabindex="-1" aria-labelledby="music-title">
       <div class="music-container">
         <div class="music-section-heading reveal">
           <p class="music-section-number">02</p>
           <p class="music-section-label">MUSIC</p>
-          <h2>TRADITIONAL<br>SOUNDS</h2>
+          <h2 id="music-title">TRADITIONAL<br>SOUNDS</h2>
           <p class="music-intro">アイルランドを中心に、各地の伝統音楽をご紹介します。</p>
         </div>
 
@@ -333,13 +333,13 @@
     </section>
 
     <!-- LIVE SECTION -->
-    <section id="live" class="live-section">
+    <section id="live" class="live-section" tabindex="-1" aria-labelledby="live-title">
       <div class="container">
         <div class="section-heading reveal">
           <span class="section-number">03</span>
           <div>
             <p class="section-label">LIVE</p>
-            <h2>LIVE<br>PERFORMANCES</h2>
+            <h2 id="live-title">LIVE<br>PERFORMANCES</h2>
           </div>
         </div>
         <div class="live-intro reveal">
@@ -441,12 +441,12 @@
     </section>
 
     <!-- PERFORMANCE SECTION -->
-    <section id="performance" class="section performance-section">
+    <section id="performance" class="section performance-section" tabindex="-1" aria-labelledby="performance-title">
       <div class="container performance-container">
         <div class="performance-content reveal">
           <span class="section-number">04</span>
           <p class="section-label">PERFORMANCE</p>
-          <h2>MUSIC FOR<br>YOUR EVENT</h2>
+          <h2 id="performance-title">MUSIC FOR<br>YOUR EVENT</h2>
           <p class="performance-lead">イベントでの生演奏を承ります。</p>
           <p>会場の広さや演奏時間、ご希望の内容に合わせてご相談いただけます。</p>
           <a href="#contact" class="button button-light">出演について相談する <span>→</span></a>
@@ -459,13 +459,13 @@
     </section>
 
     <!-- WORKS SECTION -->
-    <section id="works" class="section works-section">
+    <section id="works" class="section works-section" tabindex="-1" aria-labelledby="works-title">
       <div class="container">
         <div class="section-heading reveal">
           <span class="section-number">05</span>
           <div>
             <p class="section-label">PERFORMANCE STYLES</p>
-            <h2>EVENTS &amp;<br>OCCASIONS</h2>
+            <h2 id="works-title">EVENTS &amp;<br>OCCASIONS</h2>
           </div>
         </div>
         <div class="works-grid">
@@ -501,12 +501,12 @@
     </section>
 
     <!-- GALLERY SECTION -->
-    <section id="gallery" class="section gallery-section">
+    <section id="gallery" class="section gallery-section" tabindex="-1" aria-labelledby="gallery-title">
       <div class="container">
         <div class="section-heading centered reveal">
           <span class="section-number">06</span>
           <p class="section-label">GALLERY</p>
-          <h2>MOMENTS</h2>
+          <h2 id="gallery-title">MOMENTS</h2>
           <p class="section-intro">演奏風景と活動の記録。</p>
         </div>
         <div class="gallery-grid">
@@ -556,14 +556,14 @@
     </section>
 
     <!-- CONTACT SECTION -->
-    <section id="contact" class="section contact-section">
+    <section id="contact" class="section contact-section" tabindex="-1" aria-labelledby="contact-title">
       <div class="contact-background"></div>
       <div class="contact-overlay"></div>
       <div class="container">
         <div class="contact-content reveal">
           <span class="section-number">07</span>
           <p class="section-label">CONTACT</p>
-          <h2>GET IN<br>TOUCH</h2>
+          <h2 id="contact-title">GET IN<br>TOUCH</h2>
           <p class="contact-lead">出演のご依頼・ご相談は、こちらのフォームからお寄せください。</p>
           <p class="contact-lead">日程や会場、ご予算が未定でも構いません。決まっている内容をお知らせください。</p>
         </div>
@@ -697,7 +697,7 @@
       const closeMenu = () => {
         menuButton.classList.remove('active');
         mobileNav.classList.remove('active');
-        mobileNav.inert = true;
+        mobileNav.hidden = true;
         mobileNav.setAttribute('aria-hidden', 'true');
         menuButton.setAttribute('aria-expanded', 'false');
         menuButton.setAttribute('aria-label', 'メニューを開く');
@@ -713,21 +713,34 @@
         }
       });
 
-      // ハンバーガーメニュー開閉
+      // Native disclosure: hidden removes closed links from rendering and tab order.
       menuButton.addEventListener('click', () => {
         const open = !menuButton.classList.contains('active');
-        menuButton.classList.toggle('active', open);
-        mobileNav.classList.toggle('active', open);
-        mobileNav.inert = !open;
-        mobileNav.setAttribute('aria-hidden', String(!open));
-        menuButton.setAttribute('aria-expanded', String(open));
-        menuButton.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
-        body.classList.toggle('menu-open', open);
+        if (!open) {
+          closeMenu();
+          menuButton.focus({preventScroll: true});
+          return;
+        }
+        menuButton.classList.add('active');
+        mobileNav.classList.add('active');
+        mobileNav.hidden = false;
+        mobileNav.setAttribute('aria-hidden', 'false');
+        menuButton.setAttribute('aria-expanded', 'true');
+        menuButton.setAttribute('aria-label', 'メニューを閉じる');
+        body.classList.add('menu-open');
+        // The disclosure toggle stays focused; the following link is next in DOM tab order.
       });
 
       // ナビゲーションリンククリックでメニュー閉じる
       mobileNav.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', closeMenu);
+        link.addEventListener('click', event => {
+          if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+          const target = document.getElementById(link.hash.slice(1));
+          closeMenu();
+          // Keep native fragment navigation and browser history; transfer focus
+          // out of the now-hidden menu without performing a second scroll.
+          if (target) target.focus({preventScroll: true});
+        });
       });
 
       // Escキーでメニュー閉じる
@@ -746,6 +759,35 @@
       };
       updateHeader();
       window.addEventListener('scroll', updateHeader, { passive: true });
+
+      // Correct an initial fragment only if late layout changes displaced it.
+      // Do not override user scrolling, new navigation or history restoration.
+      const initialFragment = location.hash;
+      const initialTarget = ['#about','#music','#music-video','#live','#performance','#works','#gallery','#contact'].includes(initialFragment)
+        ? document.getElementById(initialFragment.slice(1)) : null;
+      const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+      if (initialTarget && navigationType !== 'back_forward') {
+        const interaction = new AbortController();
+        let cancelled = false;
+        const cancel = () => { cancelled = true; interaction.abort(); };
+        for (const type of ['pointerdown','touchstart','wheel','keydown','hashchange','pagehide']) {
+          window.addEventListener(type, cancel, {passive:true, signal:interaction.signal});
+        }
+        const settleFragment = async () => {
+          try {
+            await document.fonts.ready;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            if (cancelled || location.hash !== initialFragment) return;
+            const top = initialTarget.getBoundingClientRect().top;
+            const headerBottom = header.getBoundingClientRect().bottom;
+            if (top < headerBottom || top > headerBottom + 160) {
+              initialTarget.scrollIntoView({block:'start',behavior:'instant'});
+            }
+          } finally { interaction.abort(); }
+        };
+        if (document.readyState === 'complete') void settleFragment();
+        else window.addEventListener('load', () => void settleFragment(), {once:true});
+      }
 
       // Intersection Observer（スクロールアニメーション）
       const revealElements = document.querySelectorAll('.reveal');

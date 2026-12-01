@@ -520,7 +520,7 @@ jobs:
                 assert.equal(await page.locator('.tiktok-film-link').getAttribute('href'),'https://www.tiktok.com/@glendalough.jp/video/7685398773727497493');
                 assert.equal(await page.locator('.instagram-media,.tiktok-embed').count(),0);
                 assert.equal(await page.locator('#mobileNav').getAttribute('aria-hidden'),'true');
-                assert(await page.locator('#mobileNav').evaluate(n=>n.inert&&getComputedStyle(n).visibility==='hidden'));
+                assert(await page.locator('#mobileNav').evaluate(n=>n.hidden&&getComputedStyle(n).display==='none'));
                 await page.locator('#music-video').screenshot({path:'screenshots/films-'+width+'.png',animations:'disabled'});
                 await page.locator('.past-events-grid').screenshot({path:'screenshots/past-films-'+width+'.png'});
                 // Use an intercepted local test player, never claim real remote playback.
@@ -570,8 +570,49 @@ jobs:
 
                   await page.keyboard.press('Escape');
                   assert.equal(await page.locator('#menuButton').getAttribute('aria-expanded'),'false');
-                  assert(await page.locator('#mobileNav').evaluate(n=>n.inert&&getComputedStyle(n).visibility==='hidden'));
+                  assert(await page.locator('#mobileNav').evaluate(n=>n.hidden&&getComputedStyle(n).display==='none'));
                   assert(await page.locator('#menuButton').evaluate(b=>document.activeElement===b));
+                  // Check a real foreground tab rather than an inactive comparison page.
+                  await page.bringToFront();
+                  // A closed disclosure cannot receive even explicit focus.
+                  await page.locator('#mobileNav a').first().evaluate(el=>el.focus());
+                  assert(await page.locator('#menuButton').evaluate(el=>document.activeElement===el),'Hidden menu accepted focus');
+                  // Native hash/history and keyboard focus must survive hiding the menu.
+                  const menuFocusResults=[];
+                  for(const id of ['about','music','live','performance','works','gallery','contact']){
+                    await page.locator('#menuButton').focus();
+                    await page.keyboard.press('Enter');
+                    assert.equal(await page.locator('#menuButton').getAttribute('aria-expanded'),'true');
+                    const first=page.locator('#mobileNav a').first();
+                    assert(await page.locator('#menuButton').evaluate(el=>document.activeElement===el),'Disclosure toggle should retain opening focus');
+                    await page.keyboard.press('Tab');
+                    const openedFocus=await page.evaluate(()=>{
+                      const n=document.getElementById('mobileNav'),f=n.querySelector('a'),a=document.activeElement;
+                      return {focused:a===f,active:a?.outerHTML.slice(0,180),documentFocused:document.hasFocus(),hidden:n.hidden,visibility:getComputedStyle(n).visibility,display:getComputedStyle(n).display,firstTabIndex:f.tabIndex,firstRect:f.getBoundingClientRect().toJSON()};
+                    });
+                    console.log('MENU_NATIVE_TAB '+JSON.stringify({width,id,...openedFocus}));
+                    assert(openedFocus.focused,'Native first Tab failed: '+JSON.stringify(openedFocus));
+                    await page.keyboard.press('Tab');
+                    assert(await page.locator('#mobileNav a').nth(1).evaluate(el=>document.activeElement===el),'Second link not keyboard reachable');
+                    await page.keyboard.press('Shift+Tab');
+                    assert(await first.evaluate(el=>document.activeElement===el),'Reverse Tab failed');
+                    await page.keyboard.press('Shift+Tab');
+                    assert(await page.locator('#menuButton').evaluate(el=>document.activeElement===el),'Return to menu toggle failed');
+                    const link=page.locator('#mobileNav a[href="#'+id+'"]');
+                    await link.focus();
+                    await page.keyboard.press('Enter');
+                    await page.waitForFunction(id=>location.hash==='#'+id,id);
+                    const result=await page.evaluate(id=>{
+                      const el=document.getElementById(id);
+                      const title=document.getElementById(el.getAttribute('aria-labelledby'));
+                      const menu=document.getElementById('mobileNav');
+                      return {id,focused:document.activeElement===el,tabindex:el.tabIndex,heading:title?.textContent.trim(),closed:menu.hidden&&getComputedStyle(menu).display==='none'&&menu.getAttribute('aria-hidden')==='true'&&document.getElementById('menuButton').getAttribute('aria-expanded')==='false'};
+                    },id);
+                    assert(result.focused&&result.tabindex===-1&&result.heading&&result.closed,'Menu activation lost section focus: '+JSON.stringify(result));
+                    menuFocusResults.push(result);
+                  }
+                  console.log('MOBILE_MENU_FOCUS '+JSON.stringify({width,results:menuFocusResults}));
+
                 }
                 require('node:fs').writeFileSync('screenshots/navigation-'+width+'.json',JSON.stringify(links,null,2));
                 await page.locator('#social').screenshot({path:'screenshots/social-'+width+'.png'});
