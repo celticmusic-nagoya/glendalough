@@ -9,6 +9,34 @@ await mkdir('audit',{recursive:true});
 const browser=await chromium.launch();
 const summary=[];
 try {
+  if(process.env.AUDIT_URL===undefined) {
+// Check the real published artist site before linking to it.
+{
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  try {
+    const page=await context.newPage();
+    const response=await page.goto('https://celticmusic-nagoya.github.io/yuki-vael/',{waitUntil:'domcontentloaded',timeout:45000});
+    if(!response?.ok()) throw Error('Yuki Vael live page unavailable');
+    const catalog=await page.locator('#catalog').evaluate(e=>JSON.parse(e.textContent));
+    if(catalog.length<7 || !catalog.every(t=>t.credit==='by Yuki Vael')) throw Error('Artist catalog incomplete');
+    for(const t of catalog){
+      const u=new URL(t.file,page.url());
+      if(u.origin!==new URL(page.url()).origin) throw Error('Unexpected media origin');
+      const res=await context.request.get(u.href,{timeout:45000});
+      if(!res.ok()) throw Error('Media unavailable: '+t.id);
+      const bytes=await res.body();
+      const {createHash}=await import('node:crypto');
+      if(bytes.length!==t.bytes || createHash('sha256').update(bytes).digest('hex')!==t.sha256) throw Error('Media integrity mismatch: '+t.id);
+      await res.dispose();
+    }
+    await page.locator('#featured-play').click();
+    await page.waitForFunction(()=>{const a=document.querySelector('#audio');return a&&!a.paused&&a.currentTime>0.1&&a.readyState>=2},{},{timeout:20000});
+    await page.locator('#audio').evaluate(a=>a.pause());
+    console.log('YUKI_VAEL_LIVE_SMOKE_PASS tracks='+catalog.length+' playback=PASS');
+  } finally {await context.close();}
+}
+
+  }
   for(const width of [390,1440]){
     for(const path of pages){
       const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
