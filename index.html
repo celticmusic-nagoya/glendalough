@@ -518,6 +518,9 @@
           <figure class="gallery-item reveal"><img src="images/editorial/gallery-festival-strings.webp" alt="フィドルとバンジョーを演奏する2人" width="810" height="1080" loading="lazy" decoding="async" fetchpriority="low"></figure>
           <figure class="gallery-item reveal"><img src="images/editorial/gallery-festival-accordion-guitar.webp" alt="アコーディオンとギターの演奏" width="810" height="1080" loading="lazy" decoding="async" fetchpriority="low"></figure>
           <figure class="gallery-item reveal"><img src="images/editorial/gallery-street-audience.webp" alt="街角で観客を前に演奏するメンバー" width="1080" height="608" loading="lazy" decoding="async" fetchpriority="low"></figure>
+          <figure class="gallery-item reveal"><img src="images/editorial/gallery-blue-hour-session.webp" alt="青い夜景を背に4人で演奏する路上セッション" width="720" height="710" loading="lazy" decoding="async" fetchpriority="low"></figure>
+          <figure class="gallery-item reveal"><img src="images/editorial/gallery-evening-session.webp" alt="街角で音を合わせるミュージシャンたち" width="720" height="800" loading="lazy" decoding="async" fetchpriority="low"></figure>
+          <figure class="gallery-item reveal"><img src="images/editorial/gallery-woodland-trio.webp" alt="木漏れ日の差す緑の中で演奏する3人" width="1200" height="900" loading="lazy" decoding="async" fetchpriority="low"></figure>
         </div>
         <div class="gallery-next"><a class="editorial-text-link" href="#music-video">演奏動画を見る <span aria-hidden="true">→</span></a></div>
       </div>
@@ -709,7 +712,7 @@
       });
 
       // ハンバーガーメニュー開閉
-      menuButton.addEventListener('click', () => {
+      menuButton.addEventListener('click', event => {
         const open = !menuButton.classList.contains('active');
         menuButton.classList.toggle('active', open);
         mobileNav.classList.toggle('active', open);
@@ -718,6 +721,9 @@
         menuButton.setAttribute('aria-expanded', String(open));
         menuButton.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
         body.classList.toggle('menu-open', open);
+        // Keyboard and assistive-technology activation enters the visible menu.
+        if (open && event.detail === 0) mobileNav.querySelector('a')?.focus({preventScroll: true});
+        if (!open) menuButton.focus({preventScroll: true});
       });
 
       // ナビゲーションリンククリックでメニュー閉じる

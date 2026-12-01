@@ -14,7 +14,19 @@ try{
     const response=await page.goto(url+'#'+id,{waitUntil:'load'});
     assert(response?.ok());
     await page.evaluate(()=>document.fonts.ready);
-    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    // Observe settled native fragment position, without re-scrolling.
+    await page.evaluate(async id=>{
+      await document.querySelector('.hero-background img').decode();
+      const target=document.getElementById(id);
+      let previous='',stable=0;
+      for(let i=0;i<90;i++){
+        await new Promise(r=>requestAnimationFrame(r));
+        const key=[Math.round(target.getBoundingClientRect().top*10),Math.round(scrollY*10),document.documentElement.scrollHeight].join(':');
+        stable=key===previous?stable+1:0;previous=key;
+        if(stable>=5)return;
+      }
+      throw Error('Fragment position did not settle: '+id);
+    },id);
     const report=await page.evaluate(id=>{
      const target=document.getElementById(id),header=document.querySelector('.header');
      if(!target)throw Error('Missing target '+id);
