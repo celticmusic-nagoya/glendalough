@@ -115,7 +115,7 @@
       </button>
     </div>
 
-    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" inert aria-hidden="true">
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden aria-hidden="true">
       <a href="#about">ABOUT</a>
       <a href="#music">MUSIC</a>
       <a href="#live">LIVE</a>
@@ -696,7 +696,7 @@
       const closeMenu = () => {
         menuButton.classList.remove('active');
         mobileNav.classList.remove('active');
-        mobileNav.inert = true;
+        mobileNav.hidden = true;
         mobileNav.setAttribute('aria-hidden', 'true');
         menuButton.setAttribute('aria-expanded', 'false');
         menuButton.setAttribute('aria-label', 'メニューを開く');
@@ -712,7 +712,7 @@
         }
       });
 
-      // Opening the disclosure moves focus after the visible state is committed.
+      // Native disclosure: hidden removes closed links from rendering and tab order.
       menuButton.addEventListener('click', () => {
         const open = !menuButton.classList.contains('active');
         if (!open) {
@@ -722,18 +722,12 @@
         }
         menuButton.classList.add('active');
         mobileNav.classList.add('active');
-        mobileNav.inert = false;
+        mobileNav.hidden = false;
         mobileNav.setAttribute('aria-hidden', 'false');
         menuButton.setAttribute('aria-expanded', 'true');
         menuButton.setAttribute('aria-label', 'メニューを閉じる');
         body.classList.add('menu-open');
-        requestAnimationFrame(() => {
-          if (!mobileNav.classList.contains('active') || mobileNav.inert) return;
-          const first = mobileNav.querySelector('a');
-          if (!first || (document.activeElement !== menuButton && document.activeElement !== body)) return;
-          first.getBoundingClientRect();
-          first.focus({preventScroll: true});
-        });
+        // The disclosure toggle stays focused; the following link is next in DOM tab order.
       });
 
       // ナビゲーションリンククリックでメニュー閉じる

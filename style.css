@@ -3877,3 +3877,6 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
  #gallery .gallery-grid .gallery-item:nth-child(11){width:calc((100% - var(--gallery-gap)) * 0.427966101695)}
  #gallery .gallery-grid .gallery-item:nth-child(12){width:calc((100% - var(--gallery-gap)) * 0.572033898305)}
 }
+
+/* Closed mobile disclosure is absent from rendering and sequential focus. */
+.mobile-nav[hidden]{display:none!important}
