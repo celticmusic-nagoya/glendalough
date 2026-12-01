@@ -193,5 +193,80 @@
       608
     ],
     "location_verified": false
+  },
+  {
+    "path": "images/editorial/gallery-blue-hour-session.webp",
+    "sha256": "b8111f8d65795325b5d4f9379bbae75126a3aa9b6f8eee9bc71ff2191d7c2623",
+    "source_type": "owner_supplied_video_frame",
+    "source_filename": "2026-05-18-123222918.mp4",
+    "source_video_sha256": "4d0ca15e5f6ffff69026b2ddfba0debfc0c672645456b30fe64009a7df799d5d",
+    "nominal_second": 7,
+    "crop": [
+      0,
+      390,
+      720,
+      1100
+    ],
+    "dimensions": [
+      720,
+      710
+    ],
+    "bytes": 90216,
+    "grade": {
+      "contrast": 1.015,
+      "saturation": 0.97,
+      "unsharp_radius": 0.7,
+      "unsharp_percent": 25,
+      "unsharp_threshold": 4
+    },
+    "location_verified": false
+  },
+  {
+    "path": "images/editorial/gallery-evening-session.webp",
+    "sha256": "526ab6ec9d3441abdc33181e4f9524ffc73429c39020b8c0d45453a2d244eddf",
+    "source_type": "owner_supplied_video_frame",
+    "source_filename": "line_12087946243720.mp4",
+    "source_video_sha256": "f3be2168e259e219d269be3f0800541ed2cbea0424ec1f5d187784fa60420aca",
+    "nominal_second": 15,
+    "crop": [
+      0,
+      420,
+      720,
+      1220
+    ],
+    "dimensions": [
+      720,
+      800
+    ],
+    "bytes": 48678,
+    "grade": {
+      "contrast": 1.015,
+      "saturation": 0.97,
+      "unsharp_radius": 0.7,
+      "unsharp_percent": 25,
+      "unsharp_threshold": 4
+    },
+    "location_verified": false
+  },
+  {
+    "path": "images/editorial/gallery-woodland-trio.webp",
+    "sha256": "50b45169fbd4c9b0e68804d8dc41aea8f2681654a71b1f4c1c0dd8af89213b32",
+    "source_type": "owner_supplied_photo",
+    "source_filename": "IMG20260502130100.webp",
+    "source_photo_sha256": "b22c7bc521bdba1c9e7876bcc249e1377f6f8d4452c8e36094fa4b61d73759df",
+    "exif_orientation_normalized": true,
+    "dimensions": [
+      1200,
+      900
+    ],
+    "bytes": 367684,
+    "grade": {
+      "contrast": 1.015,
+      "saturation": 0.97,
+      "unsharp_radius": 0.7,
+      "unsharp_percent": 25,
+      "unsharp_threshold": 4
+    },
+    "location_verified": false
   }
 ]
