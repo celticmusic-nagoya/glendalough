@@ -3854,4 +3854,5 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 #live .live-event{background:#f7f4ec}
 #live .past-event{background:#f2ede1}
 #live .past-event:hover{background:#f7f4ec}
+#live .past-film-link>span{color:inherit}
 .header.scrolled{background:#0c120d;backdrop-filter:none}
