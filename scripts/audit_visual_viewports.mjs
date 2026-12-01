@@ -84,6 +84,9 @@ try{
    assert(samples.every(r=>r.pixels>0&&Number.isFinite(r.minimum)),'Unmeasured text rectangle');
    const report={width,method:'Conservative text-range background sampling, device scale 1, default state, no shadows; REVIEW is not a glyph-level WCAG failure.',samples};
    await writeFile('visual-audit/hero-contrast-'+width+'.json',JSON.stringify(report,null,2));
+   // Retain full review evidence even when the localized correction fails.
+   assert(samples.every(r=>r.status==='BOUND_PASS'), 'Hero text contrast bound below target: '+JSON.stringify(samples.filter(r=>r.status!=='BOUND_PASS').map(r=>({text:r.text,minimum:r.minimum,threshold:r.threshold}))));
+
    console.log('HERO_CONTRAST '+JSON.stringify({width,checked:samples.length,review:samples.filter(r=>r.status==='REVIEW').map(r=>({text:r.text,minimum:r.minimum,threshold:r.threshold,below:r.below,pixels:r.pixels})),minimum:Math.min(...samples.map(r=>r.minimum))}));
   }finally{await page.close()}
  }
