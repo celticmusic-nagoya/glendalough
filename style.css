@@ -3397,7 +3397,7 @@ object-fit:contain;
 .skip-link:focus{clip-path:none;pointer-events:auto}
 /* Apply the fixed-header offset to every navigable section. */
 main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
-@media(max-width:600px){main section[id]{scroll-margin-top:96px}}
+@media(max-width:600px){main section[id]{scroll-margin-top:108px}}
 
 /* Documentary photo: retain the three musicians and original setting. */
 .gallery-grid .gallery-item:first-child img{object-position:50% 78%;filter:saturate(.84) contrast(1.04) brightness(1.06)}
@@ -3856,3 +3856,17 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 #live .past-event:hover{background:#f7f4ec}
 #live .past-film-link>span{color:inherit}
 .header.scrolled{background:#0c120d;backdrop-filter:none}
+
+/* Localized title scrim: protect the wordmark while retaining the landscape outside its reading band. */
+.hero-overlay::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 17%,rgba(8,13,9,.44) 30%,rgba(8,13,9,.44) 56%,transparent 73%);-webkit-mask-image:linear-gradient(90deg,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,#000 84%,transparent 100%)}
+@media(max-width:600px){
+ .hero-overlay::before{background:linear-gradient(180deg,transparent 17%,rgba(8,13,9,.22) 30%,rgba(8,13,9,.22) 56%,transparent 73%)}
+}
+
+/* Owner-supplied December additions: two complete session photographs and a full-width woodland closing image. */
+#gallery .gallery-grid .gallery-item:nth-child(9){--photo-ratio:720/710;width:calc((100% - var(--gallery-gap)) * 0.529801324503)}
+#gallery .gallery-grid .gallery-item:nth-child(10){--photo-ratio:720/800;width:calc((100% - var(--gallery-gap)) * 0.470198675497)}
+#gallery .gallery-grid .gallery-item:nth-child(11){--photo-ratio:1200/900;width:100%}
+@media(max-width:600px){
+ #gallery .gallery-grid .gallery-item:nth-child(9),#gallery .gallery-grid .gallery-item:nth-child(10),#gallery .gallery-grid .gallery-item:nth-child(11){width:100%}
+}
