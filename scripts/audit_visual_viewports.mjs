@@ -5,6 +5,26 @@ import {mkdir,writeFile} from 'node:fs/promises';
 const url='http://127.0.0.1:8765/glendalough/';
 const browser=await chromium.launch();
 try{
+ // Cold deep links exercise the unmeasured intrinsic placeholders before any eager QA walk.
+ for(const width of [320,390,600]){
+  for(const id of ['music','music-video','live','gallery','contact']){
+   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+   try{
+    const response=await page.goto(url+'#'+id,{waitUntil:'load'});
+    assert(response?.ok());
+    await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const report=await page.evaluate(id=>{
+     const target=document.getElementById(id),header=document.querySelector('.header');
+     if(!target)throw Error('Missing target '+id);
+     const rect=target.getBoundingClientRect(),head=header.getBoundingClientRect();
+     return {id,width:innerWidth,top:rect.top,bottom:rect.bottom,headerBottom:head.bottom,scrollY,documentHeight:document.documentElement.scrollHeight,overflow:document.documentElement.scrollWidth-innerWidth};
+    },id);
+    console.log('COLD_DEEP_LINK '+JSON.stringify(report));
+    assert(report.overflow<=0&&report.top>=report.headerBottom-2&&report.top<450&&report.bottom>report.headerBottom,'Cold deep link displaced: '+JSON.stringify(report));
+   }finally{await page.close()}
+  }
+ }
  for(const width of [390,1440]){
   const height=900,dir='visual-audit/'+width;
   await mkdir(dir,{recursive:true});

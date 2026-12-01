@@ -3856,3 +3856,11 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 #live .past-event:hover{background:#f7f4ec}
 #live .past-film-link>span{color:inherit}
 .header.scrolled{background:#0c120d;backdrop-filter:none}
+
+/* Experimental mobile layout deferral; keep the hero and immediate introduction unchanged. */
+@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 1px){
+ @media(max-width:600px){
+  #music.music-section{content-visibility:auto;contain-intrinsic-block-size:auto clamp(3420px,calc(800px + 748vw),5330px)}
+  #live.live-section{content-visibility:auto;contain-intrinsic-block-size:auto clamp(2900px,calc(2900px + 48vw),3300px)}
+ }
+}
