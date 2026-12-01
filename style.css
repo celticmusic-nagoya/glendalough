@@ -3870,3 +3870,10 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 @media(max-width:600px){
  #gallery .gallery-grid .gallery-item:nth-child(9),#gallery .gallery-grid .gallery-item:nth-child(10),#gallery .gallery-grid .gallery-item:nth-child(11){width:100%}
 }
+
+/* Paired woodland performance photographs, with full frames retained at every width. */
+#gallery .gallery-grid .gallery-item:nth-child(12){--photo-ratio:1080/606;width:100%}
+@media(min-width:601px){
+ #gallery .gallery-grid .gallery-item:nth-child(11){width:calc((100% - var(--gallery-gap)) * 0.427966101695)}
+ #gallery .gallery-grid .gallery-item:nth-child(12){width:calc((100% - var(--gallery-gap)) * 0.572033898305)}
+}
