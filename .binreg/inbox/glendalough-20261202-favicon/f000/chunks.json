@@ -1,0 +1,19 @@
+{
+  "schema": "binreg/1",
+  "kind": "chunked",
+  "encoding": "base64",
+  "final": {
+    "name": "brand-favicon-64.png",
+    "dest": "qa/binreg/brand-favicon-64.png",
+    "size": 2296,
+    "sha256": "7c96b7c2efe42fa8f06c15de3366f502be112ba0b34da421f29e0f915840f397"
+  },
+  "parts": [
+    {
+      "n": 1,
+      "file": "part-00001.b64",
+      "size": 2296,
+      "sha256": "7c96b7c2efe42fa8f06c15de3366f502be112ba0b34da421f29e0f915840f397"
+    }
+  ]
+}
