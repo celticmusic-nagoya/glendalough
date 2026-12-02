@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/visual-editorial-audit.yml'
       - 'scripts/audit_visual_viewports.mjs'
+      - 'scripts/audit_fragment_guard.mjs'
       - 'scripts/audit_visual_contact_sheet.py'
       - 'index.html'
       - 'style.css'
@@ -35,6 +36,7 @@ jobs:
           python3 -m http.server 8765 --directory /tmp/visual-site >/tmp/visual-server.log 2>&1 &
           for n in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/glendalough/ >/dev/null && break; sleep 1; done
           git rev-parse HEAD > visual-audit/source-head.txt
+          node scripts/audit_fragment_guard.mjs
           node scripts/audit_visual_viewports.mjs
           /tmp/visual-venv/bin/python scripts/audit_visual_contact_sheet.py
       - name: Inspect published Pages delivery without changing it
