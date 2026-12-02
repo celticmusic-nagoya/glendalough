@@ -1,0 +1,18 @@
+name: binreg
+# Shared binary registration (receipt QA, PR, safe auto-merge, chunked inbox intake).
+# Policy/tool: https://github.com/celticmusic-nagoya/the-windbound-oath/blob/main/docs/policy/BINARY_REGISTRATION_AUTOMATION_V1_20261202.md
+on:
+  push:
+    branches-ignore: [main, master, gh-pages]
+    paths: ['.binreg/**']
+  pull_request:
+    paths: ['.binreg/**']
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: binreg-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  binreg:
+    uses: celticmusic-nagoya/the-windbound-oath/.github/workflows/binreg-reusable.yml@main
