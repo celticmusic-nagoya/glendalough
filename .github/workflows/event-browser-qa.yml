@@ -644,7 +644,18 @@ jobs:
                   return {height:document.documentElement.scrollHeight,sections:[...document.querySelectorAll('main>section[id]')].map(s=>({id:s.id,height:s.offsetHeight})),columns:getComputedStyle(form).gridTemplateColumns,fields,action:form.action,valid:form.checkValidity()};
                 });
                 const galleryDelta=Math.max(0,rhythm.sections.find(x=>x.id==='gallery').height-baseRhythm.sections.find(x=>x.id==='gallery').height);
-                assert(rhythm.height-galleryDelta<=Math.ceil(baseRhythm.height*1.02),'Non-gallery page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height,galleryDelta}));
+                const eventQA=await page.locator('#utsuwa-kurashi-live').evaluate(async card=>{
+                  const img=card.querySelector('img');await img.decode();
+                  const next=card.nextElementSibling,rect=card.getBoundingClientRect(),nextRect=next.getBoundingClientRect(),r=img.getBoundingClientRect();
+                  return {growth:Math.ceil(nextRect.top-rect.top),date:card.querySelector('.live-event-date').textContent.trim(),times:[...card.querySelectorAll('.live-event-meta p')].filter(p=>p.querySelector('span')?.textContent.startsWith('12/')).map(p=>p.textContent.trim()),poster:[img.naturalWidth,img.naturalHeight],fit:getComputedStyle(img).objectFit,transform:getComputedStyle(img).transform,within:r.left>=rect.left-1&&r.right<=rect.right+1,next:next.getAttribute('aria-labelledby'),extra:card.textContent.includes('時間未定'),links:[...card.querySelectorAll('a')].map(a=>({href:a.href,height:a.getBoundingClientRect().height}))};
+                });
+                assert.deepEqual(eventQA.poster,[880,1100]);
+                assert.deepEqual(eventQA.times,['12/12（土）11:30〜12:00／15:30〜16:00','12/13（日）11:30〜12:00／15:30〜16:00']);
+                assert(eventQA.fit==='contain'&&eventQA.transform==='none'&&eventQA.within&&eventQA.extra&&eventQA.next==='christmas-live-title');
+                assert(eventQA.links.every(a=>a.height>=44));
+                assert(eventQA.links.some(a=>a.href==='https://www.instagram.com/p/DgXhF0zk4k9/'));
+                console.log('UTSUWA_EVENT '+JSON.stringify({width,...eventQA}));
+                assert(rhythm.height-galleryDelta-eventQA.growth<=Math.ceil(baseRhythm.height*1.02),'Unrelated page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height,galleryDelta,eventGrowth:eventQA.growth}));
                 assert.equal(rhythm.action,'https://formspree.io/f/xkjwpwlo');
                 assert.deepEqual(rhythm.fields.map(f=>f.name),['name','email','organization','event','date','venue','event-type','formation','budget','message']);
                 assert.deepEqual(rhythm.fields.filter(f=>f.required).map(f=>f.name),['name','email','event-type','message']);

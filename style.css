@@ -3880,3 +3880,10 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 
 /* Closed mobile disclosure is absent from rendering and sequential focus. */
 .mobile-nav[hidden]{display:none!important}
+
+/* Utsuwa to Kurashi: preserve the poster composition and separate upcoming events. */
+#live .live-future .live-event+.live-event{margin-top:clamp(24px,4vw,48px)}
+#live #utsuwa-kurashi-live .live-event-image{min-height:0;align-self:start;background:transparent}
+#live #utsuwa-kurashi-live .live-event-image img{display:block;width:100%;height:auto;max-height:680px;object-fit:contain;transform:none;transition:none}
+#live #utsuwa-kurashi-live .live-event-info{min-width:0;overflow-wrap:anywhere}
+#live #utsuwa-kurashi-live .live-event-link{min-height:44px;margin-top:8px;font-size:14px;letter-spacing:normal;color:var(--live-ink-gold);border:0;text-decoration:underline;text-underline-offset:4px}
