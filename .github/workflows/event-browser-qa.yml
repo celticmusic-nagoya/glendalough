@@ -126,15 +126,53 @@ jobs:
           const assert=require('node:assert/strict');
           (async()=>{
             const browser=await chromium.launch();
+            // Fixed Tokyo timestamps in a browser configured to a different time zone.
+            for(const lang of ['ja','en']){
+              for(const width of [390,1440]){
+                const p=await browser.newPage({viewport:{width,height:900},timezoneId:'America/Los_Angeles',reducedMotion:'reduce'});
+                try{
+                  const cases=[
+                    ['2026-12-12T15:59:59+09:00',2,0,0],
+                    ['2026-12-12T16:00:00+09:00',2,0,1],
+                    ['2026-12-13T15:59:59+09:00',2,0,1],
+                    ['2026-12-13T16:00:00+09:00',1,1,2],
+                    ['2026-12-24T19:40:00+09:00',1,1,3],
+                    ['2026-12-25T19:59:59+09:00',1,1,3],
+                    ['2026-12-25T20:00:00+09:00',0,2,4]
+                  ];
+                  await p.clock.setFixedTime(new Date(cases[0][0]));
+                  await p.goto('http://127.0.0.1:8765/glendalough/'+(lang==='en'?'en/':''),{waitUntil:'domcontentloaded'});
+                  for(const [at,future,past,ended] of cases){
+                    await p.clock.setFixedTime(new Date(at));
+                    await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+                    await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+                    const report=await p.evaluate(()=>({future:document.querySelectorAll('[data-event-upcoming] [data-event-end]').length,past:document.querySelectorAll('[data-event-archive] details').length,ended:document.querySelectorAll('.event-slot-ended').length,empty:!document.querySelector('[data-event-empty]').hidden,archiveHidden:document.querySelector('[data-event-archive]').hidden,order:[...document.querySelectorAll('[data-archive-end]')].map(e=>Date.parse(e.dataset.archiveEnd)),overflow:document.documentElement.scrollWidth-innerWidth}));
+                    assert.deepEqual([report.future,report.past,report.ended],[future,past,ended]);
+                    assert.equal(report.empty,future===0);assert.equal(report.archiveHidden,past===0);
+                    assert(report.overflow<=1&&report.order.every((n,i)=>i===0||report.order[i-1]>=n));
+                    console.log('EVENT_LIFECYCLE '+JSON.stringify({lang,width,at,...report}));
+                  }
+                  await p.locator('[data-event-archive] summary').first().click();
+                  assert(await p.locator('[data-event-archive] details').first().evaluate(e=>e.open));
+                  assert(await p.locator('[data-event-archive] details').first().locator('[data-event-end]').isVisible());
+                  await p.reload({waitUntil:'domcontentloaded'});
+                  assert.equal(await p.locator('[data-event-archive] details').count(),2);
+                }finally{await p.close()}
+              }
+            }
+
             try {
               for(const width of [320,390,768,1280,1440,1650,1920]){
                 const page=await browser.newPage({viewport:{width,height:900}});
+                // Freeze only the lifecycle's wall clock; retain native Performance Timeline for delivery QA.
+                await page.addInitScript(() => { Date.now = () => Date.parse('2026-12-03T12:00:00+09:00'); });
                 await page.goto('http://127.0.0.1:8765/glendalough/',{waitUntil:'domcontentloaded'});
                 await page.addStyleTag({content:'.reveal{opacity:1!important;transform:none!important}'});
                 await page.emulateMedia({reducedMotion:'reduce'});
                 await page.evaluate(()=>document.fonts.ready);
                 await page.screenshot({path:'screenshots/candidate-hero-'+width+'.png'});
                 const baseline=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+                await baseline.addInitScript(() => { Date.now = () => Date.parse('2026-12-03T12:00:00+09:00'); });
                 await baseline.goto('http://127.0.0.1:8765/baseline/',{waitUntil:'domcontentloaded'});
                 await baseline.evaluate(()=>document.fonts.ready);
                 await baseline.screenshot({path:'screenshots/baseline-hero-'+width+'.png'});
@@ -160,7 +198,7 @@ jobs:
                   const background=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
                   const lum=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
                   const selectors=['.section-number','.section-label','.live-event-date','.live-event-meta span','.past-event>p','.live-intro p:last-child','.live-event-address','.past-event>span','.live-event-meta p','.live-detail-links a','.past-film-link'];
-                  const rows=selectors.flatMap(selector=>[...section.querySelectorAll(selector)].map(e=>{
+                  const rows=selectors.flatMap(selector=>[...section.querySelectorAll(selector)].filter(e=>e.getClientRects().length).map(e=>{
                     const s=getComputedStyle(e);
                     const m=s.color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
                     if(!m)throw Error('Non-opaque text '+selector+': '+s.color);
@@ -174,7 +212,9 @@ jobs:
                 assert.equal(newLive.background,'#e9e3d4');
                 assert.equal(newLive.gradient,'none','LIVE reading surface must be opaque');
                 assert.equal(await page.locator('#live').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(237, 231, 217)');
-                assert.equal(newLive.rows.length,oldLive.rows.length);
+                // Event additions may expand the sample; preserve existing text coverage and test every new row.
+                for(const row of oldLive.rows)assert(newLive.rows.some(x=>x.selector===row.selector&&x.text===row.text),'Existing LIVE text lost: '+JSON.stringify(row));
+                assert(newLive.rows.length>=oldLive.rows.length);
                 assert(newLive.rows.length>=20);
                 assert(newLive.rows.every(x=>x.ratio>=4.5),'LIVE palette contrast below 4.5:1: '+JSON.stringify(newLive.rows.filter(x=>x.ratio<4.5)));
                 assert(newLive.rows.filter(x=>x.selector==='.live-event-meta span').every(x=>x.fontSize>=11));
@@ -441,6 +481,7 @@ jobs:
                 if(width>900)assert(desktopNav.length===7&&desktopNav.every(x=>x.height>=44));
                 console.log('NAV_FOOTER_QA '+JSON.stringify({width,footerLinks:footerQA.entries.filter(x=>x.href).length,minimumRatio:Math.min(...footerQA.entries.map(x=>x.ratio)),minLinkHeight:Math.min(...footerQA.entries.filter(x=>x.href).map(x=>x.height)),navColumns:footerQA.navColumns,desktopNav:desktopNav.length}));
                 require('node:fs').writeFileSync('screenshots/nav-footer-'+width+'.json',JSON.stringify({footerQA,desktopNav},null,2));
+                const baselineHasUtsuwa=await baseline.locator('#utsuwa-kurashi-live').count()>0;
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
@@ -644,7 +685,18 @@ jobs:
                   return {height:document.documentElement.scrollHeight,sections:[...document.querySelectorAll('main>section[id]')].map(s=>({id:s.id,height:s.offsetHeight})),columns:getComputedStyle(form).gridTemplateColumns,fields,action:form.action,valid:form.checkValidity()};
                 });
                 const galleryDelta=Math.max(0,rhythm.sections.find(x=>x.id==='gallery').height-baseRhythm.sections.find(x=>x.id==='gallery').height);
-                assert(rhythm.height-galleryDelta<=Math.ceil(baseRhythm.height*1.02),'Non-gallery page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height,galleryDelta}));
+                const eventQA=await page.locator('#utsuwa-kurashi-live').evaluate(async card=>{
+                  const img=card.querySelector('img');await img.decode();
+                  const next=card.nextElementSibling,rect=card.getBoundingClientRect(),nextRect=next.getBoundingClientRect(),r=img.getBoundingClientRect();
+                  return {growth:Math.ceil(nextRect.top-rect.top),date:card.querySelector('.live-event-date').textContent.trim(),times:[...card.querySelectorAll('.live-event-meta p')].filter(p=>p.querySelector('span')?.textContent.startsWith('12/')).map(p=>p.textContent.trim()),poster:[img.naturalWidth,img.naturalHeight],fit:getComputedStyle(img).objectFit,transform:getComputedStyle(img).transform,within:r.left>=rect.left-1&&r.right<=rect.right+1,next:next.getAttribute('aria-labelledby'),extra:card.textContent.includes('時間未定'),links:[...card.querySelectorAll('a')].map(a=>({href:a.href,height:a.getBoundingClientRect().height}))};
+                });
+                assert.deepEqual(eventQA.poster,[880,1100]);
+                assert.deepEqual(eventQA.times,['12/12（土）11:30〜12:00／15:30〜16:00','12/13（日）11:30〜12:00／15:30〜16:00']);
+                assert(eventQA.fit==='contain'&&eventQA.transform==='none'&&eventQA.within&&eventQA.extra&&eventQA.next==='christmas-live-title');
+                assert(eventQA.links.every(a=>a.height>=44));
+                assert(eventQA.links.some(a=>a.href==='https://www.instagram.com/p/DgXhF0zk4k9/'));
+                console.log('UTSUWA_EVENT '+JSON.stringify({width,...eventQA}));
+                assert(rhythm.height-galleryDelta-(baselineHasUtsuwa?0:eventQA.growth)<=Math.ceil(baseRhythm.height*1.02),'Unrelated page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height,galleryDelta,eventGrowth:eventQA.growth}));
                 assert.equal(rhythm.action,'https://formspree.io/f/xkjwpwlo');
                 assert.deepEqual(rhythm.fields.map(f=>f.name),['name','email','organization','event','date','venue','event-type','formation','budget','message']);
                 assert.deepEqual(rhythm.fields.filter(f=>f.required).map(f=>f.name),['name','email','event-type','message']);

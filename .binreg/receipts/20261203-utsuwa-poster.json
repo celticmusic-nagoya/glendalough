@@ -1,0 +1,26 @@
+{
+  "schema": "binreg/1",
+  "id": "utsuwa-20261203-poster",
+  "repo": "celticmusic-nagoya/glendalough",
+  "visibility": "public",
+  "branch": "event/utsuwa-kurashi-vol10-20261203",
+  "base": "main",
+  "transport": "api",
+  "agent": "chatgpt",
+  "task": "Owner requested Dec 12–13 Utsuwa to Kurashi event announcement",
+  "automerge": false,
+  "pr_title": "Add Utsuwa to Kurashi Market vol.10 to LIVE",
+  "created": "2026-12-03",
+  "files": [
+    {
+      "dest": "images/web/utsuwa-kurashi-2026-12.webp",
+      "size": 135300,
+      "sha256": "5d0597d5e59e336eb2e77c0d14fb4bcfcb772002995edd578bb2c0eaed81c41d",
+      "git_blob": "46bd6d24e84473df622aa9ce681a21b65f95f8d7",
+      "approval": "approved",
+      "approval_ref": "Owner's 2026-12-03 event publication request with supplied event poster",
+      "rights": "Organizer promotional poster supplied by performing ensemble representative for event publicity; used only to announce this event; no claim of ownership or broader reuse.",
+      "source": "Owner supplied 9878.jpg, original WebP SHA256 00775a6e45accf6e81a4212c200d4093980f2a859ccaae3c496cfdabc36041f7; resized 880×1100 WebP, no crop"
+    }
+  ]
+}

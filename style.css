@@ -3880,3 +3880,23 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 
 /* Closed mobile disclosure is absent from rendering and sequential focus. */
 .mobile-nav[hidden]{display:none!important}
+
+/* Utsuwa to Kurashi: preserve the poster composition and separate upcoming events. */
+#live .live-future .live-event+.live-event{margin-top:clamp(24px,4vw,48px)}
+#live #utsuwa-kurashi-live .live-event-image{min-height:0;align-self:start;background:transparent}
+#live #utsuwa-kurashi-live .live-event-image img{display:block;width:100%;height:auto;max-height:680px;object-fit:contain;transform:none;transition:none}
+#live #utsuwa-kurashi-live .live-event-info{min-width:0;overflow-wrap:anywhere}
+#live #utsuwa-kurashi-live .live-event-link{min-height:44px;margin-top:8px;font-size:14px;letter-spacing:normal;color:var(--live-ink-gold);border:0;text-decoration:underline;text-underline-offset:4px}
+
+/* Event lifecycle: preserve original cards and offer compact, native archive disclosures. */
+[data-event-lifecycle] [hidden]{display:none!important}
+.event-archive-list{display:grid;gap:12px;margin-bottom:24px}
+.event-archive-entry{min-width:0}
+.event-archive-entry>summary{cursor:pointer;padding:12px 16px;min-height:44px;line-height:1.7;overflow-wrap:anywhere;border:1px solid currentColor}
+#live .event-archive-entry>summary{background:#f7f4ec;color:var(--live-ink-gold)}
+.event-archive-entry[open]>summary{margin-bottom:8px}
+.event-slot-ended{display:inline-block;font-size:12px;line-height:1.6;margin-inline-start:4px}
+#live .event-slot-ended{color:var(--live-ink-gold)}
+#live .event-archive-entry .live-event{margin:0}
+#live .event-archive-entry .live-event-image{min-height:0;align-self:start}
+#live .event-archive-entry .live-event-image img{width:100%;height:auto;object-fit:contain;transform:none;transition:none}
