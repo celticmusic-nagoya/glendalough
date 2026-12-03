@@ -164,14 +164,15 @@ jobs:
             try {
               for(const width of [320,390,768,1280,1440,1650,1920]){
                 const page=await browser.newPage({viewport:{width,height:900}});
-                await page.clock.setFixedTime(new Date('2026-12-03T12:00:00+09:00'));
+                // Freeze only the lifecycle's wall clock; retain native Performance Timeline for delivery QA.
+                await page.addInitScript(() => { Date.now = () => Date.parse('2026-12-03T12:00:00+09:00'); });
                 await page.goto('http://127.0.0.1:8765/glendalough/',{waitUntil:'domcontentloaded'});
                 await page.addStyleTag({content:'.reveal{opacity:1!important;transform:none!important}'});
                 await page.emulateMedia({reducedMotion:'reduce'});
                 await page.evaluate(()=>document.fonts.ready);
                 await page.screenshot({path:'screenshots/candidate-hero-'+width+'.png'});
                 const baseline=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
-                await baseline.clock.setFixedTime(new Date('2026-12-03T12:00:00+09:00'));
+                await baseline.addInitScript(() => { Date.now = () => Date.parse('2026-12-03T12:00:00+09:00'); });
                 await baseline.goto('http://127.0.0.1:8765/baseline/',{waitUntil:'domcontentloaded'});
                 await baseline.evaluate(()=>document.fonts.ready);
                 await baseline.screenshot({path:'screenshots/baseline-hero-'+width+'.png'});
