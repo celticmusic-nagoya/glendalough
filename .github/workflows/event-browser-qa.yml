@@ -480,6 +480,7 @@ jobs:
                 if(width>900)assert(desktopNav.length===7&&desktopNav.every(x=>x.height>=44));
                 console.log('NAV_FOOTER_QA '+JSON.stringify({width,footerLinks:footerQA.entries.filter(x=>x.href).length,minimumRatio:Math.min(...footerQA.entries.map(x=>x.ratio)),minLinkHeight:Math.min(...footerQA.entries.filter(x=>x.href).map(x=>x.height)),navColumns:footerQA.navColumns,desktopNav:desktopNav.length}));
                 require('node:fs').writeFileSync('screenshots/nav-footer-'+width+'.json',JSON.stringify({footerQA,desktopNav},null,2));
+                const baselineHasUtsuwa=await baseline.locator('#utsuwa-kurashi-live').count()>0;
                 await baseline.close();
                 const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left,width:e.scrollWidth})).filter(e=>e.right>innerWidth+1||e.left< -1).slice(0,60)})); require('node:fs').writeFileSync('screenshots/overflow-'+width+'.json',JSON.stringify(overflow,null,2)); console.log('OVERFLOW',JSON.stringify(overflow)); assert(overflow.document<=width,'Home horizontal overflow at '+width);
                 assert.equal(await page.locator('#event').getAttribute('required'),null);
@@ -694,7 +695,7 @@ jobs:
                 assert(eventQA.links.every(a=>a.height>=44));
                 assert(eventQA.links.some(a=>a.href==='https://www.instagram.com/p/DgXhF0zk4k9/'));
                 console.log('UTSUWA_EVENT '+JSON.stringify({width,...eventQA}));
-                assert(rhythm.height-galleryDelta-(await baseline.locator('#utsuwa-kurashi-live').count()?0:eventQA.growth)<=Math.ceil(baseRhythm.height*1.02),'Unrelated page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height,galleryDelta,eventGrowth:eventQA.growth}));
+                assert(rhythm.height-galleryDelta-(baselineHasUtsuwa?0:eventQA.growth)<=Math.ceil(baseRhythm.height*1.02),'Unrelated page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height,galleryDelta,eventGrowth:eventQA.growth}));
                 assert.equal(rhythm.action,'https://formspree.io/f/xkjwpwlo');
                 assert.deepEqual(rhythm.fields.map(f=>f.name),['name','email','organization','event','date','venue','event-type','formation','budget','message']);
                 assert.deepEqual(rhythm.fields.filter(f=>f.required).map(f=>f.name),['name','email','event-type','message']);
