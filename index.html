@@ -353,6 +353,10 @@
             <p class="section-label">SCHEDULE</p>
             <h3>UPCOMING EVENTS</h3>
           </div>
+          <nav class="schedule-overview" aria-label="出演予定の一覧" data-schedule-overview hidden>
+            <p class="schedule-overview-label">出演日時（日本時間）</p>
+            <ul></ul>
+          </nav>
           <article id="utsuwa-kurashi-live" class="live-event reveal" data-event-end="2026-12-13T16:00:00+09:00" data-archive-label="2026.12.12–13｜器と暮らし市 vol.10" aria-labelledby="utsuwa-kurashi-title">
             <div class="live-event-image">
               <a href="https://www.utsuwatokurashi.jp/aichi/index.html" target="_blank" rel="noopener noreferrer" aria-label="器と暮らし市の公式サイトを開く">
@@ -732,6 +736,32 @@
     const entry=target?.closest('.event-archive-entry');
     if(entry&&archive.contains(entry))entry.open=true;
   };
+  const overview=scope.querySelector('[data-schedule-overview]');
+  const overviewItems=new Map();
+  if(overview){
+    for(const card of cards){
+      const heading=card.querySelector('.live-event-info h4[id]');
+      const rows=[...card.querySelectorAll('[data-slot-end]')];
+      if(!heading||!rows.length)continue;
+      const item=document.createElement('li');
+      const link=document.createElement('a');
+      link.href='#'+heading.id;
+      const name=document.createElement('strong');
+      name.textContent=heading.textContent;
+      link.append(name);
+      const slots=rows.map(row=>{
+        const time=document.createElement('span');
+        const date=row.querySelector('span')?.textContent.trim()||'';
+        const detail=[...row.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();
+        time.textContent=date+'　'+detail;
+        link.append(time);
+        return {node:time,end:Date.parse(row.dataset.slotEnd)};
+      });
+      item.append(link);
+      overview.querySelector('ul').append(item);
+      overviewItems.set(card,{item,link,slots});
+    }
+  }
   const refresh=()=>{
     const now=Date.now();
     for(const card of cards){
@@ -750,7 +780,7 @@
       const summary=document.createElement('summary');
       summary.textContent=card.dataset.archiveLabel;
       details.append(summary);
-      const focused=card.contains(document.activeElement);
+      const focused=card.contains(document.activeElement)||overviewItems.get(card)?.link===document.activeElement;
       const older=[...archive.children].find(e=>Date.parse(e.dataset.archiveEnd)<end);
       archive.insertBefore(details,older||null);
       details.append(card);
@@ -761,6 +791,13 @@
       archive.hidden=false;
       if(card.contains(fragmentTarget()))details.open=true;
       if(focused)summary.focus({preventScroll:true});
+    }
+    if(overview){
+      for(const [card,entry] of overviewItems){
+        for(const slot of entry.slots)slot.node.hidden=now>=slot.end;
+        entry.item.hidden=!upcoming.contains(card)||entry.slots.every(s=>s.node.hidden);
+      }
+      overview.hidden=![...overviewItems.values()].some(e=>!e.item.hidden);
     }
     empty.hidden=cards.some(c=>upcoming.contains(c));
     archive.hidden=archive.children.length===0;

@@ -151,6 +151,15 @@ jobs:
                     assert.equal(report.empty,future===0);assert.equal(report.archiveHidden,past===0);
                     assert(report.overflow<=1&&report.order.every((n,i)=>i===0||report.order[i-1]>=n));
                     console.log('EVENT_LIFECYCLE '+JSON.stringify({lang,width,at,...report}));
+                    if(lang==='ja'){
+                      const overview=await p.locator('[data-schedule-overview]').evaluate(el=>({hidden:el.hidden,rendered:!!el.getClientRects().length,groups:[...el.querySelectorAll('li')].filter(x=>!x.hidden).length,slots:[...el.querySelectorAll('li:not([hidden]) a>span')].filter(x=>!x.hidden).length,links:[...el.querySelectorAll('a')].map(a=>({href:a.getAttribute('href'),exists:!!document.getElementById(a.hash.slice(1))}))}));
+                      assert.equal(overview.hidden,future===0);
+                      assert.equal(overview.rendered,width<=600&&future>0);
+                      assert.equal(overview.groups,future);
+                      assert.equal(overview.slots,4-ended);
+                      assert(overview.links.every(x=>x.exists));
+                      console.log('SCHEDULE_OVERVIEW '+JSON.stringify({width,at,...overview}));
+                    }
                   }
                   await p.locator('[data-event-archive] summary').first().click();
                   assert(await p.locator('[data-event-archive] details').first().evaluate(e=>e.open));
@@ -159,6 +168,29 @@ jobs:
                   assert.equal(await p.locator('[data-event-archive] details').count(),2);
                 }finally{await p.close()}
               }
+            }
+
+            // The mobile index must skip posters and lead to readable detail headings.
+            {
+              const p=await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+              try{
+                await p.clock.setFixedTime(new Date('2026-12-12T12:00:00+09:00'));
+                await p.goto('http://127.0.0.1:8765/glendalough/',{waitUntil:'load'});
+                await p.evaluate(()=>document.fonts.ready);
+                for(const id of ['utsuwa-kurashi-title','christmas-live-title']){
+                  const link=p.locator('[data-schedule-overview] a[href="#'+id+'"]');
+                  await link.click();
+                  await p.waitForFunction(id=>location.hash==='#'+id,id);
+                  const position=await p.locator('#'+id).evaluate(e=>({top:e.getBoundingClientRect().top,header:document.querySelector('#header').getBoundingClientRect().bottom,viewport:innerHeight}));
+                  assert(position.top>=position.header-2&&position.top<position.viewport/2,JSON.stringify(position));
+                  console.log('SCHEDULE_JUMP '+JSON.stringify({id,...position}));
+                }
+                await p.locator('[data-schedule-overview] a').first().focus();
+                await p.clock.setFixedTime(new Date('2026-12-13T16:00:00+09:00'));
+                await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+                assert(await p.locator('[data-event-archive] details summary').first().evaluate(e=>e===document.activeElement));
+                console.log('SCHEDULE_FOCUS '+JSON.stringify({focused:true}));
+              }finally{await p.close()}
             }
 
             // First archive transition preserves keyboard focus; fragments open only their destination.
@@ -746,7 +778,17 @@ jobs:
                 assert(eventQA.links.every(a=>a.height>=44));
                 assert(eventQA.links.some(a=>a.href==='https://www.instagram.com/p/DgXhF0zk4k9/'));
                 console.log('UTSUWA_EVENT '+JSON.stringify({width,...eventQA}));
-                assert(rhythm.height-galleryDelta-(baselineHasUtsuwa?0:eventQA.growth)<=Math.ceil(baseRhythm.height*1.02),'Unrelated page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height,galleryDelta,eventGrowth:eventQA.growth}));
+                const overviewQA=await page.locator('[data-schedule-overview]').evaluate(el=>{
+                  const r=el.getBoundingClientRect(),first=document.querySelector('#utsuwa-kurashi-live').getBoundingClientRect();
+                  return {visible:!!el.getClientRects().length,height:r.height,margin:parseFloat(getComputedStyle(el).marginBottom)||0,before:r.bottom<=first.top,links:[...el.querySelectorAll('a')].map(a=>({height:a.getBoundingClientRect().height,text:a.textContent,fit:a.scrollWidth<=a.clientWidth+1}))};
+                });
+                assert.equal(overviewQA.visible,width<=600);
+                if(overviewQA.visible){
+                  assert(overviewQA.before&&overviewQA.links.length===2&&overviewQA.links.every(x=>x.height>=44&&x.fit));
+                  assert(overviewQA.links[0].text.includes('11:30〜12:00／15:30〜16:00')&&overviewQA.links[1].text.includes('19:20〜20:00'));
+                }
+                console.log('SCHEDULE_LAYOUT '+JSON.stringify({width,...overviewQA}));
+                assert(rhythm.height-galleryDelta-(baselineHasUtsuwa?0:eventQA.growth)-(overviewQA.visible?overviewQA.height+overviewQA.margin:0)<=Math.ceil(baseRhythm.height*1.02),'Unrelated page grew over 2% regression budget: '+JSON.stringify({baseline:baseRhythm.height,current:rhythm.height,galleryDelta,eventGrowth:eventQA.growth}));
                 assert.equal(rhythm.action,'https://formspree.io/f/xkjwpwlo');
                 assert.deepEqual(rhythm.fields.map(f=>f.name),['name','email','organization','event','date','venue','event-type','formation','budget','message']);
                 assert.deepEqual(rhythm.fields.filter(f=>f.required).map(f=>f.name),['name','email','event-type','message']);
