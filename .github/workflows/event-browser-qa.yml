@@ -178,12 +178,23 @@ jobs:
                   assert.equal(await first.evaluate(e=>e.open),false);
                   console.log('ARCHIVE_FOCUS '+JSON.stringify({lang,width,focused:true}));
                   await p.clock.setFixedTime(new Date('2026-12-25T20:00:00+09:00'));
+                  const landing=async(card,mode,id)=>{
+                    await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+                    const report=await card.evaluate(e=>{
+                      const r=e.getBoundingClientRect(),header=document.querySelector('#header');
+                      const floor=header?Math.max(0,header.getBoundingClientRect().bottom):0;
+                      return {top:r.top,viewport:innerHeight,headerBottom:floor,scrollY};
+                    });
+                    console.log('ARCHIVE_LANDING '+JSON.stringify({lang,width,id,mode,...report}));
+                    assert(report.top>=report.headerBottom-2&&report.top<report.viewport/2,'Fragment did not land below header in first half of viewport: '+JSON.stringify(report));
+                  };
                   for(const id of ['utsuwa-kurashi-live','christmas-live']){
                     await p.goto(url+'?archive-qa='+id+'#'+id,{waitUntil:'domcontentloaded'});
                     const card=p.locator('#'+id);
                     await card.waitFor({state:'visible'});
                     const entry=p.locator('[data-event-archive] details').filter({has:card});
                     assert(await entry.evaluate(e=>e.open));
+                    await landing(card,'cold',id);
                     await entry.locator('summary').click();
                     assert.equal(await entry.evaluate(e=>e.open),false);
                     await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
@@ -193,6 +204,7 @@ jobs:
                     await p.evaluate(id=>{location.hash=id},id);
                     await card.waitFor({state:'visible'});
                     assert(await entry.evaluate(e=>e.open),'Same-document fragment did not reopen archive');
+                    await landing(card,'hashchange',id);
                     console.log('ARCHIVE_FRAGMENT '+JSON.stringify({lang,width,id,visible:true,manualClosePreserved:true,hashchange:true}));
                   }
                 }finally{await p.close()}

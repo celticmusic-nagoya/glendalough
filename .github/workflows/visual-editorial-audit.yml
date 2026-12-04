@@ -7,6 +7,7 @@ on:
       - 'scripts/audit_fragment_guard.mjs'
       - 'scripts/audit_visual_contact_sheet.py'
       - 'index.html'
+      - 'en/index.html'
       - 'style.css'
       - 'style.min.css'
   workflow_dispatch:
@@ -45,8 +46,8 @@ jobs:
           import hashlib,json,urllib.request
           from pathlib import Path
           result={}
-          for p in ['index.html','style.min.css']:
-              url='https://celticmusic-nagoya.github.io/glendalough/'+('' if p=='index.html' else p)
+          for p in ['index.html','en/index.html','style.min.css']:
+              url='https://celticmusic-nagoya.github.io/glendalough/'+('' if p=='index.html' else 'en/' if p=='en/index.html' else p)
               try:
                   with urllib.request.urlopen(url,timeout=20) as res:
                       data=res.read()
