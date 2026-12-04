@@ -170,6 +170,29 @@ jobs:
               }
             }
 
+            // The mobile index must skip posters and lead to readable detail headings.
+            {
+              const p=await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+              try{
+                await p.clock.setFixedTime(new Date('2026-12-12T12:00:00+09:00'));
+                await p.goto('http://127.0.0.1:8765/glendalough/',{waitUntil:'load'});
+                await p.evaluate(()=>document.fonts.ready);
+                for(const id of ['utsuwa-kurashi-title','christmas-live-title']){
+                  const link=p.locator('[data-schedule-overview] a[href="#'+id+'"]');
+                  await link.click();
+                  await p.waitForFunction(id=>location.hash==='#'+id,id);
+                  const position=await p.locator('#'+id).evaluate(e=>({top:e.getBoundingClientRect().top,header:document.querySelector('#header').getBoundingClientRect().bottom,viewport:innerHeight}));
+                  assert(position.top>=position.header-2&&position.top<position.viewport/2,JSON.stringify(position));
+                  console.log('SCHEDULE_JUMP '+JSON.stringify({id,...position}));
+                }
+                await p.locator('[data-schedule-overview] a').first().focus();
+                await p.clock.setFixedTime(new Date('2026-12-13T16:00:00+09:00'));
+                await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+                assert(await p.locator('[data-event-archive] details summary').first().evaluate(e=>e===document.activeElement));
+                console.log('SCHEDULE_FOCUS '+JSON.stringify({focused:true}));
+              }finally{await p.close()}
+            }
+
             // First archive transition preserves keyboard focus; fragments open only their destination.
             for(const lang of ['ja','en']){
               for(const width of [390,1440]){
