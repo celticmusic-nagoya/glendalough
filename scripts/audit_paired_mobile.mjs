@@ -21,7 +21,14 @@ for(const side of ['base','head']){
 }
 const deltas=Array.from({length:6},(_,i)=>{const a=rows[i*2],b=rows[i*2+1];return {pair:i+1,score:b.score-a.score,lcp:b.metrics['largest-contentful-paint']-a.metrics['largest-contentful-paint'],tbt:b.metrics['total-blocking-time']-a.metrics['total-blocking-time'],layout:(b.breakdown.styleLayout??0)-(a.breakdown.styleLayout??0)}});
 const orderEffect={};for(const position of [1,2]){const r=rows.filter(x=>x.position===position);orderEffect[position]={medianScore:median(r.map(x=>x.score)),medianTBT:median(r.map(x=>x.metrics['total-blocking-time']))}}
-const report={summary,deltas,orderEffect};
+// Lighthouse trace breakdown and simulated metrics are different measurement domains.
+const lcpPhases={};
+for(const side of ['base','head']){
+  const entries=rows.filter(x=>x.side===side).map(x=>Object.fromEntries((x.lcp?.items?.find(i=>i.type==='table')?.items??[]).filter(i=>Number.isFinite(i.duration)).map(i=>[i.subpart,i.duration])));
+  const keys=[...new Set(entries.flatMap(Object.keys))];
+  lcpPhases[side]=Object.fromEntries(keys.map(k=>[k,{count:entries.filter(x=>Number.isFinite(x[k])).length,median:median(entries.filter(x=>Number.isFinite(x[k])).map(x=>x[k]))}]));
+}
+const report={summary,deltas,orderEffect,lcpPhases};
 await writeFile('paired-audit/summary.json',JSON.stringify(report,null,2));
 await writeFile('paired-audit/diagnostics.json',JSON.stringify(rows,null,2));
 console.log('PAIRED_MOBILE '+JSON.stringify(report));
