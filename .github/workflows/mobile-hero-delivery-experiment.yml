@@ -1,0 +1,36 @@
+name: Mobile hero delivery quality experiment
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mobile-hero-delivery-experiment.yml'
+      - 'scripts/prepare_hero_delivery_experiment.py'
+      - 'scripts/serve_hero_delivery_experiment.py'
+      - 'scripts/audit_hero_delivery_experiment.mjs'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m venv /tmp/hero-venv
+          /tmp/hero-venv/bin/pip install Pillow==11.3.0
+          /tmp/hero-venv/bin/python scripts/prepare_hero_delivery_experiment.py
+          python3 scripts/serve_hero_delivery_experiment.py >/tmp/hero-http.log 2>&1 &
+          for n in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/base/glendalough/ >/dev/null && break; sleep 1; done
+          git rev-parse HEAD > hero-experiment/source-head.txt
+          node scripts/audit_hero_delivery_experiment.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hero-delivery-experiment
+          path: hero-experiment/
