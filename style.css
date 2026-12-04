@@ -3900,3 +3900,16 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
 #live .event-archive-entry .live-event{margin:0}
 #live .event-archive-entry .live-event-image{min-height:0;align-self:start}
 #live .event-archive-entry .live-event-image img{width:100%;height:auto;object-fit:contain;transform:none;transition:none}
+
+/* Mobile schedule index: quick access to the existing event details, not duplicate source data. */
+#live .schedule-overview{display:none}
+@media(max-width:600px){
+ #live .schedule-overview{display:block;margin:0 0 20px;padding:14px 16px;background:#f7f4ec;border:1px solid #c4bba8;color:#302f25}
+ #live .schedule-overview-label{font-size:13px;font-weight:600;margin:0 0 6px;color:#514733}
+ #live .schedule-overview ul{list-style:none;padding:0;margin:0}
+ #live .schedule-overview li+li{border-top:1px solid #c4bba8}
+ #live .schedule-overview a{display:flex;flex-direction:column;gap:4px;padding:10px 0;min-height:44px;font-size:14px;line-height:1.55;color:#302f25;overflow-wrap:anywhere}
+ #live .schedule-overview a strong{font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+ #live .schedule-overview a:focus-visible{outline:2px solid #514733;outline-offset:3px}
+ #live .live-event-info h4[id]{scroll-margin-top:12px}
+}
