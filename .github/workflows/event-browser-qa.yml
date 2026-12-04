@@ -179,7 +179,7 @@ jobs:
                   console.log('ARCHIVE_FOCUS '+JSON.stringify({lang,width,focused:true}));
                   await p.clock.setFixedTime(new Date('2026-12-25T20:00:00+09:00'));
                   for(const id of ['utsuwa-kurashi-live','christmas-live']){
-                    await p.goto(url+'#'+id,{waitUntil:'domcontentloaded'});
+                    await p.goto(url+'?archive-qa='+id+'#'+id,{waitUntil:'domcontentloaded'});
                     const card=p.locator('#'+id);
                     await card.waitFor({state:'visible'});
                     const entry=p.locator('[data-event-archive] details').filter({has:card});
@@ -188,7 +188,12 @@ jobs:
                     assert.equal(await entry.evaluate(e=>e.open),false);
                     await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
                     assert.equal(await entry.evaluate(e=>e.open),false,'Refresh reopened manually closed archive');
-                    console.log('ARCHIVE_FRAGMENT '+JSON.stringify({lang,width,id,visible:true,manualClosePreserved:true}));
+                    await p.evaluate(()=>{location.hash='live-qa-nonexistent'});
+                    await p.waitForFunction(()=>location.hash==='#live-qa-nonexistent');
+                    await p.evaluate(id=>{location.hash=id},id);
+                    await card.waitFor({state:'visible'});
+                    assert(await entry.evaluate(e=>e.open),'Same-document fragment did not reopen archive');
+                    console.log('ARCHIVE_FRAGMENT '+JSON.stringify({lang,width,id,visible:true,manualClosePreserved:true,hashchange:true}));
                   }
                 }finally{await p.close()}
               }
