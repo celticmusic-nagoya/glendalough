@@ -161,6 +161,39 @@ jobs:
               }
             }
 
+            // First archive transition preserves keyboard focus; fragments open only their destination.
+            for(const lang of ['ja','en']){
+              for(const width of [390,1440]){
+                const p=await browser.newPage({viewport:{width,height:900},timezoneId:'America/Los_Angeles',reducedMotion:'reduce'});
+                const url='http://127.0.0.1:8765/glendalough/'+(lang==='en'?'en/':'');
+                try{
+                  await p.clock.setFixedTime(new Date('2026-12-13T15:59:59+09:00'));
+                  await p.goto(url,{waitUntil:'domcontentloaded'});
+                  await p.locator('#utsuwa-kurashi-live a').first().focus();
+                  assert(await p.locator('#utsuwa-kurashi-live a').first().evaluate(e=>document.activeElement===e));
+                  await p.clock.setFixedTime(new Date('2026-12-13T16:00:00+09:00'));
+                  await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+                  const first=p.locator('[data-event-archive] details').first();
+                  assert(await first.locator('summary').evaluate(e=>document.activeElement===e),'First archive lost keyboard focus');
+                  assert.equal(await first.evaluate(e=>e.open),false);
+                  console.log('ARCHIVE_FOCUS '+JSON.stringify({lang,width,focused:true}));
+                  await p.clock.setFixedTime(new Date('2026-12-25T20:00:00+09:00'));
+                  for(const id of ['utsuwa-kurashi-live','christmas-live']){
+                    await p.goto(url+'#'+id,{waitUntil:'domcontentloaded'});
+                    const card=p.locator('#'+id);
+                    await card.waitFor({state:'visible'});
+                    const entry=p.locator('[data-event-archive] details').filter({has:card});
+                    assert(await entry.evaluate(e=>e.open));
+                    await entry.locator('summary').click();
+                    assert.equal(await entry.evaluate(e=>e.open),false);
+                    await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+                    assert.equal(await entry.evaluate(e=>e.open),false,'Refresh reopened manually closed archive');
+                    console.log('ARCHIVE_FRAGMENT '+JSON.stringify({lang,width,id,visible:true,manualClosePreserved:true}));
+                  }
+                }finally{await p.close()}
+              }
+            }
+
             try {
               for(const width of [320,390,768,1280,1440,1650,1920]){
                 const page=await browser.newPage({viewport:{width,height:900}});
