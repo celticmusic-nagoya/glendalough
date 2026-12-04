@@ -3913,3 +3913,10 @@ main section[id]{scroll-margin-top:calc(var(--header-height) + 20px)}
  #live .schedule-overview a:focus-visible{outline:2px solid #514733;outline-offset:3px}
  #live .live-event-info h4[id]{scroll-margin-top:12px}
 }
+
+/* Experiment: fixed-aspect gallery frames keep their geometry while offscreen children can skip rendering. */
+@media screen and (max-width:600px){
+ @supports(content-visibility:auto){
+  #gallery .gallery-grid .gallery-item{content-visibility:auto}
+ }
+}
