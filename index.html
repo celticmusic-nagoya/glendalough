@@ -376,7 +376,7 @@
               <p><a href="https://www.instagram.com/p/DgXhF0zk4k9/" target="_blank" rel="noopener noreferrer" class="live-event-link">Instagramの告知を見る <span aria-hidden="true">↗</span></a></p>
             </div>
           </article>
-          <article class="live-event reveal" data-event-end="2026-12-25T20:00:00+09:00" data-archive-label="2026.12.24–25｜MEIEKI CHRISTMAS RELAXIN’ NIGHT &amp; LIGHT" aria-labelledby="christmas-live-title">
+          <article id="christmas-live" class="live-event reveal" data-event-end="2026-12-25T20:00:00+09:00" data-archive-label="2026.12.24–25｜MEIEKI CHRISTMAS RELAXIN’ NIGHT &amp; LIGHT" aria-labelledby="christmas-live-title">
             <div class="live-event-image">
               <a href="https://prtimes.jp/main/html/rd/p/000000105.000160429.html" target="_blank" rel="noopener noreferrer" aria-label="MEIEKI CHRISTMAS 2026の公式発表を開く">
                 <img src="https://prcdn.freetls.fastly.net/release_image/160429/105/160429-105-6a4e169b262fac4cc0ccfe9dd470e00d-1909x2700.png" alt="MEIEKI CHRISTMAS 2026 RELAXIN’ NIGHT & LIGHT 公式告知ポスター。12月24日・25日、16時から21時開催" loading="lazy" fetchpriority="low" decoding="async" style="display:block;width:100%;height:auto;max-height:680px;object-fit:contain;" width="1909" height="2700">
@@ -723,6 +723,15 @@
   const cards=[...upcoming.querySelectorAll('[data-event-end]')];
   const lang=document.documentElement.lang==='en'?'en':'ja';
   const finished=lang==='en'?' (scheduled time ended)':'（予定時間終了）';
+  const fragmentTarget=()=>{
+    try{return document.getElementById(decodeURIComponent(location.hash.slice(1)));}
+    catch{return null;}
+  };
+  const openLinkedArchive=()=>{
+    const target=fragmentTarget();
+    const entry=target?.closest('.event-archive-entry');
+    if(entry&&archive.contains(entry))entry.open=true;
+  };
   const refresh=()=>{
     const now=Date.now();
     for(const card of cards){
@@ -748,6 +757,9 @@
       card.classList.add('is-archived-event');
       card.querySelectorAll('[data-event-future-only]').forEach(e=>e.hidden=true);
       card.querySelectorAll('[data-event-past-only]').forEach(e=>e.hidden=false);
+      // The first archive entry must be rendered before it can receive focus.
+      archive.hidden=false;
+      if(card.contains(fragmentTarget()))details.open=true;
       if(focused)summary.focus({preventScroll:true});
     }
     empty.hidden=cards.some(c=>upcoming.contains(c));
@@ -755,6 +767,7 @@
     if(heading&&archive.children.length)heading.textContent='FEATURED PERFORMANCE';
   };
   refresh();
+  addEventListener('hashchange',openLinkedArchive);
   setInterval(refresh,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
   addEventListener('pageshow',refresh);
