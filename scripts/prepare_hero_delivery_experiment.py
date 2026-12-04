@@ -27,6 +27,7 @@ report=dict(source_bytes=len(source_bytes),source_sha256=hashlib.sha256(source_b
 print('HERO_QUALITY '+json.dumps(report),flush=True)
 assert eligible,'No derivative meets predeclared quality and size gates'
 chosen=report['selected']
+assert chosen['sha256']=='8b2c5f2e7a30de4fc3150df697bef6f5d4ae9f07189796274edbfed600f0effc', 'Candidate reproduction SHA differs'
 for side in ['base','head']:
     site=root/side/'glendalough'
     site.mkdir(parents=True,exist_ok=True)
