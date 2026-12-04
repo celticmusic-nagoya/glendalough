@@ -1,0 +1,35 @@
+name: Mobile critical path diagnosis
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mobile-critical-path.yml'
+      - 'scripts/audit_mobile_critical_path.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnosis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Run cold mobile browser diagnostics
+        run: |
+          mkdir -p /tmp/critical-site/glendalough critical-path
+          cp -a index.html style.min.css images /tmp/critical-site/glendalough/
+          python3 -m http.server 8765 --directory /tmp/critical-site >/tmp/critical-http.log 2>&1 &
+          for n in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/glendalough/ >/dev/null && break; sleep 1; done
+          git rev-parse HEAD > critical-path/source-head.txt
+          node scripts/audit_mobile_critical_path.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-critical-path
+          path: critical-path/
