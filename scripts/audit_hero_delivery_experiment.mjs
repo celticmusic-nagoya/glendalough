@@ -42,8 +42,12 @@ try{
  const median=a=>{const s=a.slice().sort((x,y)=>x-y);return (s[2]+s[3])/2};
  const summary=Object.fromEntries(['base','head'].map(side=>{const a=rows.filter(x=>x.side===side);return [side,{lcp:a.map(x=>x.lcp.time),medianLcp:median(a.map(x=>x.lcp.time)),medianResourceDuration:median(a.map(x=>x.resourceDuration)),encoded:a[0].encoded}]}));
  const deltas=Array.from({length:6},(_,i)=>{const b=rows.find(x=>x.pair===i+1&&x.side==='base'),h=rows.find(x=>x.pair===i+1&&x.side==='head');assert.deepEqual(h.rect,b.rect,'Hero geometry changed');return h.lcp.time-b.lcp.time});
- const report={summary,deltas,quality:quality.selected};
+ const improved=deltas.filter(d=>d<=-100).length;
+ const medianGain=summary.base.medianLcp-summary.head.medianLcp;
+ const gate={improvedPairs:improved,medianGainMs:medianGain,pass:improved>=5&&medianGain>=150};
+ const report={summary,deltas,quality:quality.selected,gate};
  console.log('HERO_EXPERIMENT '+JSON.stringify(report));
  await writeFile('hero-experiment/summary.json',JSON.stringify(report,null,2));
  await writeFile('hero-experiment/rows.json',JSON.stringify(rows,null,2));
+ assert(gate.pass,'Repeat performance gate not met');
 }finally{await browser.close()}
