@@ -29,6 +29,38 @@ jobs:
           for n in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/base/glendalough/ >/dev/null && break; sleep 1; done
           git rev-parse HEAD > hero-experiment/source-head.txt
           node scripts/audit_hero_delivery_experiment.mjs
+      - name: Export verified candidate and visual comparison evidence
+        if: always()
+        run: |
+          /tmp/hero-venv/bin/python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+          import hashlib,base64,io,json
+          d=Path('hero-experiment')
+          if not (d/'quality.json').exists(): raise SystemExit('No quality report')
+          q=json.loads((d/'quality.json').read_text())['selected']
+          if not q: raise SystemExit('No selected candidate')
+          candidate=d/f"hero-q{q['quality']}.webp"
+          data=candidate.read_bytes()
+          assert hashlib.sha256(data).hexdigest()==q['sha256']
+          def emit(tag,data):
+              s=base64.b64encode(data).decode()
+              print(f'{tag}_META {len(data)} {hashlib.sha256(data).hexdigest()} {len(s)}')
+              for i in range(0,len(s),2048): print(f'{tag}_CHUNK {i} {s[i:i+2048]}')
+          emit('HERO_WEBP',data)
+          if all((d/f'{side}-viewport.png').exists() for side in ['base','head']):
+              panels=[Image.open(d/f'{side}-viewport.png').convert('RGB') for side in ['base','head']]
+              panels=[ImageOps.contain(p,(390,844)) for p in panels]
+              sheet=Image.new('RGB',(sum(p.width for p in panels),max(p.height for p in panels)+26),'#f5f2eb')
+              draw=ImageDraw.Draw(sheet)
+              x=0
+              for side,p in zip(['CURRENT','Q76'],panels):
+                  draw.text((x+8,6),side,fill='#242424')
+                  sheet.paste(p,(x,26));x+=p.width
+              buf=io.BytesIO();sheet.save(buf,'JPEG',quality=88)
+              (d/'visual-comparison.jpg').write_bytes(buf.getvalue())
+              emit('HERO_VISUAL',buf.getvalue())
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
