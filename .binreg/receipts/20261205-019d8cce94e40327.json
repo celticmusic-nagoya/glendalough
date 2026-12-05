@@ -1,0 +1,26 @@
+{
+ "schema": "binreg/1",
+ "id": "019d8cce94e40327",
+ "repo": "celticmusic-nagoya/glendalough",
+ "visibility": "public",
+ "branch": "perf/hero-delivery-quality-experiment-20261204",
+ "base": "main",
+ "transport": "git",
+ "agent": "chatgpt",
+ "task": "PR #58 owner-approved q76 mobile hero registration",
+ "automerge": false,
+ "pr_title": "Mobile hero delivery quality experiment (#58)",
+ "created": "2026-12-05T03:29:15Z",
+ "files": [
+  {
+   "dest": "images/web/hero2-mobile-q76.webp",
+   "size": 70390,
+   "sha256": "8b2c5f2e7a30de4fc3150df697bef6f5d4ae9f07189796274edbfed600f0effc",
+   "git_blob": "5f9740b3eae053f7c8438787a8d09ae4a781b31c",
+   "approval": "approved",
+   "approval_ref": "https://github.com/celticmusic-nagoya/glendalough/pull/58#issuecomment-7431077008",
+   "rights": "Owner confirmed derivative use and redistribution rights on 2026-12-05; exact derivative of existing public hero2-mobile.webp; work-branch registration only.",
+   "source": "https://github.com/celticmusic-nagoya/glendalough/blob/66379ea5ee4f8d4ee1c1ac0b89810dc34404606f/images/web/hero2-mobile.webp"
+  }
+ ]
+}

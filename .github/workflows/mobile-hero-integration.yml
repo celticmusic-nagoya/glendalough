@@ -1,0 +1,38 @@
+name: Mobile hero filename integration QA
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mobile-hero-integration.yml'
+      - 'scripts/prepare_hero_integration.py'
+      - 'scripts/audit_hero_integration.mjs'
+      - 'index.html'
+      - 'images/web/hero2-mobile-q76.webp'
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m venv /tmp/hero-integration-venv
+          /tmp/hero-integration-venv/bin/pip install Pillow==11.3.0
+          /tmp/hero-integration-venv/bin/python -m py_compile scripts/prepare_hero_integration.py
+          node --check scripts/audit_hero_integration.mjs
+          /tmp/hero-integration-venv/bin/python scripts/prepare_hero_integration.py
+          python3 -m http.server 8765 --directory /tmp/hero-integration >/tmp/hero-integration-http.log 2>&1 &
+          for n in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/glendalough/ >/dev/null && break; sleep 1; done
+          node scripts/audit_hero_integration.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hero-filename-integration
+          path: hero-integration/
