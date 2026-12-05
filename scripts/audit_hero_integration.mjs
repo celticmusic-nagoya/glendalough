@@ -29,7 +29,7 @@ try{
    assert.equal(requests.length,1,JSON.stringify(requests));
    assert(actual.rect.w>0&&actual.rect.h>0&&actual.overflow<=1);
    if(width<=600){assert.equal(actual.encoded,70390);assert.equal(actual.width,768);assert.equal(actual.height,853)}
-   const row={width,...actual,requests:requests.length};rows.push(row);
+   const row={...actual,viewportWidth:width,requests:requests.length};rows.push(row);
    console.log('HERO_INTEGRATION '+JSON.stringify(row));
    if([390,1440].includes(width))await page.screenshot({path:'hero-integration/'+width+'.png',animations:'disabled'});
   }finally{await page.close()}
