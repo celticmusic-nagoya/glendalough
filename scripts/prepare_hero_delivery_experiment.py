@@ -33,6 +33,11 @@ for side in ['base','head']:
     site.mkdir(parents=True,exist_ok=True)
     for name in ['index.html','style.min.css']:
         shutil.copy2(name,site/name)
+    # Keep the original controlled comparison independent of the production filename.
+    html=site/'index.html'
+    data=html.read_bytes()
+    assert data.count(b'images/web/hero2-mobile-q76.webp')==2
+    html.write_bytes(data.replace(b'images/web/hero2-mobile-q76.webp',b'images/web/hero2-mobile.webp'))
     shutil.copytree('images',site/'images',copy_function=os.link)
     if side=='head':
         target=site/'images/web/hero2-mobile.webp'
