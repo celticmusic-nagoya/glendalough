@@ -43,6 +43,7 @@ try{
  const deltas=Array.from({length:6},(_,i)=>{const b=rows.find(r=>r.pair===i+1&&r.side==='base'),h=rows.find(r=>r.pair===i+1&&r.side==='head');assert.deepEqual(h.rect,b.rect);assert(Math.abs(h.height-b.height)<=2,'Final font layout differs');return h.lcp.time-b.lcp.time});
  const report={summary,deltas,gate:{improvedPairs:deltas.filter(x=>x<=-100).length,medianGain:summary.base.medianLcp-summary.head.medianLcp,pass:deltas.filter(x=>x<=-100).length>=5&&summary.base.medianLcp-summary.head.medianLcp>=150&&summary.head.maxCLS<=.1&&summary.head.medianCLS<=summary.base.medianCLS+.01}};
  console.log('FONT_EXPERIMENT '+JSON.stringify(report));await writeFile('font-experiment/report.json',JSON.stringify({report,rows},null,2));
+ assert(report.gate.pass,'Repeat speed/layout gate failed');
  // Verify the desktop and no-JS paths retain the same family.
  for(const scenario of [{width:1440,js:true},{width:390,js:false}]){
   const page=await browser.newPage({viewport:{width:scenario.width,height:900},javaScriptEnabled:scenario.js});
