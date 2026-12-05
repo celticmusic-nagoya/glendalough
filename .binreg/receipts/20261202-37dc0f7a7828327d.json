@@ -1,0 +1,26 @@
+{
+ "schema": "binreg/1",
+ "id": "37dc0f7a7828327d",
+ "repo": "celticmusic-nagoya/glendalough",
+ "visibility": "public",
+ "branch": "qa/binreg-favicon-20261202",
+ "base": "main",
+ "transport": "git",
+ "agent": "chatgpt",
+ "task": "Glendalough #49 authorized registration qualification",
+ "automerge": false,
+ "pr_title": "QA only: binreg existing favicon qualification — do not merge",
+ "created": "2026-12-02T14:55:50Z",
+ "files": [
+  {
+   "dest": "qa/binreg/brand-favicon-64.png",
+   "size": 2296,
+   "sha256": "7c96b7c2efe42fa8f06c15de3366f502be112ba0b34da421f29e0f915840f397",
+   "git_blob": "56763717815487b60dad5a21a93fe9661d47f2e0",
+   "approval": "approved",
+   "approval_ref": "https://github.com/celticmusic-nagoya/glendalough/pull/18",
+   "rights": "Existing publicly adopted Glendalough brand favicon; exact same bytes as published asset from #18; owner authorized registration test only.",
+   "source": "https://github.com/celticmusic-nagoya/glendalough/blob/1ad7941909ab2e898af7993c50c790a7cc2c9a98/images/web/brand-favicon-64.png"
+  }
+ ]
+}
