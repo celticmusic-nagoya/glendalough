@@ -5,6 +5,8 @@ on:
       - '.github/workflows/mobile-hero-integration.yml'
       - 'scripts/prepare_hero_integration.py'
       - 'scripts/audit_hero_integration.mjs'
+      - 'index.html'
+      - 'images/web/hero2-mobile-q76.webp'
 permissions:
   contents: read
 jobs:
