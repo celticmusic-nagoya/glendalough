@@ -597,8 +597,8 @@ jobs:
                 assert(visual.logo.length>0 && visual.logo.every(i=>i.loaded&&i.height>=32&&i.width>0),'Logo visibility');
                 const brand=await page.evaluate(()=>({logo:{src:document.querySelector('.logo-image').getAttribute('src'),width:document.querySelector('.logo-image').naturalWidth},symbol:{src:document.querySelector('.hero-symbol').getAttribute('src'),width:document.querySelector('.hero-symbol').naturalWidth},favicon:document.querySelector('link[rel="icon"]').getAttribute('href')}));
                 assert.deepEqual(brand,{logo:{src:'images/web/brand-logo-320.webp',width:320},symbol:{src:'images/web/brand-symbol-192.webp',width:192},favicon:'images/web/brand-favicon-64.png'});
-                const hero=await page.locator('.hero-background img').evaluate(async img=>{await img.decode();return {source:new URL(img.currentSrc).pathname.split('/').pop(),size:[img.naturalWidth,img.naturalHeight],position:getComputedStyle(img).objectPosition,fit:getComputedStyle(img).objectFit,requested:performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/hero2-(mobile|1280|1920)\.webp$/.test(n)).map(n=>n.split('/').pop())}});
-                const expected=width<=600?'hero2-mobile.webp':width<=900?'hero2-1280.webp':'hero2-1920.webp';
+                const hero=await page.locator('.hero-background img').evaluate(async img=>{await img.decode();return {source:new URL(img.currentSrc).pathname.split('/').pop(),size:[img.naturalWidth,img.naturalHeight],position:getComputedStyle(img).objectPosition,fit:getComputedStyle(img).objectFit,requested:performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/hero2-(mobile(?:-q76)?|1280|1920)\.webp$/.test(n)).map(n=>n.split('/').pop())}});
+                const expected=width<=600?'hero2-mobile-q76.webp':width<=900?'hero2-1280.webp':'hero2-1920.webp';
                 assert.equal(hero.source,expected);
                 assert.deepEqual(hero.size,width<=600?[768,853]:width<=900?[1280,853]:[1536,1024]);
                 assert.equal(hero.position,width<=600?'57% 50%':'50% 44%');
