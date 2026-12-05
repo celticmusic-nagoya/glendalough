@@ -1,0 +1,51 @@
+name: Japanese font scheduling experiment
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/japanese-font-scheduling.yml'
+      - 'scripts/prepare_japanese_font_experiment.py'
+      - 'scripts/audit_japanese_font_experiment.mjs'
+      - 'scripts/audit_japanese_font_edges.mjs'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m py_compile scripts/prepare_japanese_font_experiment.py
+          node --check scripts/audit_japanese_font_experiment.mjs
+          python3 scripts/prepare_japanese_font_experiment.py
+          python3 scripts/serve_hero_delivery_experiment.py >/tmp/font-http.log 2>&1 &
+          for n in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/base/glendalough/ >/dev/null && break; sleep 1; done
+          node scripts/audit_japanese_font_experiment.mjs
+          node --check scripts/audit_japanese_font_edges.mjs
+          node scripts/audit_japanese_font_edges.mjs
+      - name: Export actual font comparison views
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64,hashlib
+          for name in ['base.png','head.png','fallback-before-font.png','deadline-final.png','font-error-final.png']:
+              p=Path('font-experiment')/name
+              if not p.exists(): continue
+              data=p.read_bytes()
+              s=base64.b64encode(data).decode()
+              print('FONT_VIEW_META',name,len(data),hashlib.sha256(data).hexdigest(),len(s))
+              for i in range(0,len(s),2048): print('FONT_VIEW_CHUNK',name,i,s[i:i+2048])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: japanese-font-experiment
+          path: font-experiment/
