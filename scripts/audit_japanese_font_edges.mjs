@@ -8,11 +8,13 @@ try{
  for(const mode of ['deadline','pointer','keyboard','hero-error','font-error','fragment']){
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
   const requests=[];
-  let releaseHero;
+  let releaseHero,releaseFont;
   const hold=new Promise(r=>releaseHero=r);
+  const fontHold=new Promise(r=>releaseFont=r);
   page.on('request',r=>{if(r.url().includes('fonts.googleapis.com')&&r.url().includes('family=Noto+Serif+JP'))requests.push(r.url())});
   try{
    if(['deadline','pointer','keyboard'].includes(mode))await page.route('**/hero2-mobile-q76.webp',async route=>{await hold;await route.continue()});
+   if(mode==='deadline')await page.route(/fonts\.googleapis\.com\/css2\?family=Noto\+Serif\+JP/,async route=>{await fontHold;await route.continue()});
    if(mode==='hero-error')await page.route('**/hero2-mobile-q76.webp',route=>route.abort());
    if(mode==='font-error')await page.route(/fonts\.googleapis\.com\/css2\?family=Noto\+Serif\+JP/,route=>route.abort());
    await page.goto(url+(mode==='fragment'?'#live':''),{waitUntil:'domcontentloaded'});
@@ -38,7 +40,11 @@ try{
     else assert(trigger.now<3000,'Interaction did not accelerate scheduling');
    }
    if(mode==='deadline'){
-    await page.screenshot({path:'font-experiment/fallback-before-font.png',animations:'disabled',timeout:10000});
+    assert.equal(trigger.loaded,0,'Fallback screenshot must precede JP font loading');
+    const cdp=await page.context().newCDPSession(page);
+    const capture=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    await writeFile('font-experiment/fallback-before-font.png',Buffer.from(capture.data,'base64'));
+    releaseFont();
    }
    releaseHero();
    if(mode!=='font-error'){
@@ -54,7 +60,7 @@ try{
    if(mode==='fragment')assert(final.hash==='#live'&&final.sectionTop>=final.headerBottom-2&&final.sectionTop<=final.headerBottom+160,'Late font displaced direct anchor '+JSON.stringify(final));
    if(mode==='deadline'||mode==='font-error')await page.screenshot({path:'font-experiment/'+mode+'-final.png',animations:'disabled'});
    const record={mode,trigger,final,requests:requests.length};results.push(record);console.log('FONT_EDGE '+JSON.stringify(record));
-  }finally{releaseHero();await page.close()}
+  }finally{releaseHero();releaseFont();await page.close()}
  }
  await writeFile('font-experiment/edge-report.json',JSON.stringify(results,null,2));
 }finally{await browser.close()}
